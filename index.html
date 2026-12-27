@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- UKURASA UJIPANGE VIZURI KWENYE SIMU -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R-Sphere</title>
+
+  <!-- HERUFI KUTOKA GOOGLE FONTS (ZINAHITAJI INTERNET) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Outfit:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- HII NI FAILI LA CSS (MUONEKANO WOTE) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- data-view INABADILIKA KULINGANA NA UKURASA ULIOPO (login, signup, dashboard, order) -->
+<body data-view="login">
+
+  <!-- ===================================================
+       HII NI MANDHARI YA JUA LINALOZAMA (JAVASCRIPT INAICHORA)
+       =================================================== -->
+  <div class="scene" id="scene"></div>
+
+  <!-- ===================================================
+       HII NI MSTARI WA JUU (JINA LA MFUMO NA KITUFE CHA LOGOUT)
+       BADILISHA "R-Sphere" UKITAKA JINA LINGINE LA MFUMO
+       =================================================== -->
+  <header class="topbar">
+    <a href="#home" class="brand">
+      <span class="brand-mark">R</span>
+      <span class="brand-name">R-Sphere</span>
+    </a>
+    <button type="button" id="logout-button" class="pill-button" hidden>Logout</button>
+  </header>
+
+
+  <!-- ===================================================
+       HII NI LOGIN PAGE (UKURASA WA KUINGIA)
+       =================================================== -->
+  <section class="view" id="view-login">
+    <main class="ticket-stage">
+
+      <!-- FOMU YA LOGIN ILIYOUNDWA KAMA RISITI YA JIKONI -->
+      <form class="ticket" id="login-form">
+
+        <h1 class="ticket-brand">R-Sphere</h1>
+        <p class="ticket-sub">Restaurant &amp; Lodge Manager</p>
+
+        <div class="ticket-line"></div>
+
+        <!-- SEHEMU YA 1: EMAIL -->
+        <label class="ticket-field">
+          <span>01 &middot; ACCOUNT</span>
+          <input type="email" id="login-account" autocomplete="username" required>
+        </label>
+
+        <!-- SEHEMU YA 2: PASSWORD -->
+        <label class="ticket-field">
+          <span>02 &middot; PASSWORD</span>
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </label>
+
+        <!-- UJUMBE WA KOSA UNAONYESHWA HAPA -->
+        <p class="form-message" id="login-message"></p>
+
+        <button type="submit" class="ticket-button">SIGN IN &rarr;</button>
+        <a href="#signup" class="ticket-link">No account yet? Create one</a>
+
+      </form>
+
+    </main>
+  </section>
+  <!-- MWISHO WA LOGIN PAGE -->
+
+
+  <!-- ===================================================
+       HII NI SIGNUP PAGE (UKURASA WA KUTENGENEZA AKAUNTI)
+       =================================================== -->
+  <section class="view" id="view-signup" hidden>
+    <main class="ticket-stage">
+
+      <!-- "ticket-compact" INAPUNGUZA NAFASI KWA SABABU FOMU NI NDEFU -->
+      <form class="ticket ticket-compact" id="signup-form">
+
+        <h1 class="ticket-brand">R-Sphere</h1>
+        <p class="ticket-sub">Create your restaurant account</p>
+
+        <div class="ticket-line"></div>
+
+        <!-- AINA YA AKAUNTI: OWNER (BOSS) ANATENGENEZA BIASHARA MPYA; WENGINE WANAJIUNGA NA BIASHARA YA OWNER -->
+        <label class="ticket-field">
+          <span>ACCOUNT TYPE</span>
+          <select id="signup-role"></select>
+        </label>
+        <p class="ticket-hint" id="role-hint"></p>
+
+        <!-- JINA LA ROLE: INAONEKANA UKICHAGUA "Other" (MFANO "Mama lishe helper") -->
+        <label class="ticket-field" id="field-role-name" hidden>
+          <span>YOUR ROLE (TYPE IT)</span>
+          <input type="text" id="signup-role-name" maxlength="24" placeholder="e.g. Cook, Helper, Driver">
+        </label>
+
+        <!-- JINA LA KAMPUNI: KWA OWNER TU, LITAONEKANA KWENYE DASHBOARD -->
+        <label class="ticket-field" id="field-company">
+          <span>COMPANY NAME</span>
+          <input type="text" id="signup-company">
+        </label>
+
+        <!-- EMAIL YA OWNER: KWA WAFANYAKAZI TU, ILI WAJIUNGE NA BIASHARA YAKE -->
+        <label class="ticket-field" id="field-owner" hidden>
+          <span>OWNER'S EMAIL (THE BOSS)</span>
+          <input type="email" id="signup-owner" autocomplete="off">
+        </label>
+
+        <label class="ticket-field">
+          <span>YOUR EMAIL</span>
+          <input type="email" id="signup-account" autocomplete="username" required>
+        </label>
+
+        <label class="ticket-field">
+          <span>PASSWORD</span>
+          <input type="password" id="signup-password" autocomplete="new-password" required>
+        </label>
+
+        <label class="ticket-field">
+          <span>CONFIRM PASSWORD</span>
+          <input type="password" id="signup-confirm" autocomplete="new-password" required>
+        </label>
+
+        <!-- IDHINI: MTUMIAJI ANAKUBALI MASHARTI NA FARAGHA KABLA YA KUTENGENEZA AKAUNTI -->
+        <label class="consent">
+          <input type="checkbox" id="signup-consent" required>
+          <span>I agree to the <a href="#signup" id="open-privacy">privacy notice</a> and will use customer data lawfully.</span>
+        </label>
+
+        <p class="form-message" id="signup-message"></p>
+
+        <button type="submit" class="ticket-button">CREATE ACCOUNT &rarr;</button>
+        <a href="#login" class="ticket-link">Already have an account? Sign in</a>
+
+      </form>
+
+    </main>
+  </section>
+  <!-- MWISHO WA SIGNUP PAGE -->
+
+
+  <!-- ===================================================
+       HII NI DASHBOARD (UKURASA UNAOFUNGUKA BAADA YA KUINGIA)
+       =================================================== -->
+  <section class="view" id="view-dashboard" hidden>
+    <!-- KIKUMBUSHO: INAONEKANA USAJILI UKIKARIBIA KUISHA (SIKU 14) AU UKISHAISHA -->
+    <p class="notice" id="subscription-notice" hidden></p>
+    <main class="plate-stage">
+
+      <!-- SAHANI: KATIKATI KUNA TAARIFA, MODULI ZINAIZUNGUKA -->
+      <div class="plate">
+
+        <!-- KATIKATI YA SAHANI (JAVASCRIPT INAJAZA JINA, EMAIL NA SAA) -->
+        <div class="plate-center">
+          <p class="plate-welcome" id="greeting">Welcome</p>
+          <h1 class="plate-company" id="company-name"></h1>
+          <p class="plate-email" id="user-email"></p>
+          <p class="plate-role" id="user-role"></p>
+          <p class="plate-time" id="clock-time"></p>
+          <p class="plate-date" id="clock-date"></p>
+        </div>
+
+        <!-- MODULI. --i = NAFASI (0 JUU, KISHA KWA SAA). --tone = RANGI YA MODULI.
+             KUONGEZA MODULI MPYA: NAKILI MOJA, BADILISHA --i, RANGI, ICON NA JINA.
+             PEMBE ZINAKOKOTOLEWA ZENYEWE KULINGANA NA IDADI YA MODULI ZINAZOONEKANA. data-permission = RUHUSA INAYOHITAJIKA (TUPU = WOTE).
+             href="#tables" INAFUNGUA ORDER, #records = ORDER RECORD, #report = REPORT, #settings = SETTINGS (#settings/menu/items = MENU, #settings/security/log = USALAMA). href="#dashboard" = BADO HAKUNA UKURASA WAKE. -->
+
+        <a href="#tables" class="module" data-permission="order kitchen" style="--i: 0; --tone: darkorange">
+          <svg viewBox="0 0 24 24"><path d="M4 17 A8 8 0 0 1 20 17"/><path d="M2 20 H22"/><path d="M12 9 V6.5"/><circle cx="12" cy="5.5" r="1.2"/></svg>
+          <span>Order</span>
+        </a>
+
+        <a href="#records" class="module" data-permission="records" style="--i: 1; --tone: orange">
+          <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V3 H15 V4"/><path d="M9 11 H15 M9 15 H12.5"/></svg>
+          <span>Order Record</span>
+        </a>
+
+        <a href="#settings/menu/items" class="module" data-permission="settings" style="--i: 2; --tone: tomato">
+          <svg viewBox="0 0 24 24"><path d="M5 8 H19 L18 21 H6 Z"/><path d="M9 8 V6 A3 3 0 0 1 15 6 V8"/></svg>
+          <span>Products</span>
+        </a>
+
+        <a href="#dashboard" class="module" data-permission="settings" style="--i: 3; --tone: gold">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9 H7 M17 15 H18"/></svg>
+          <span>Cash Drawer</span>
+        </a>
+
+        <a href="#dashboard" class="module" data-permission="settings" style="--i: 4; --tone: limegreen">
+          <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V3 H15 V4"/><path d="M9 12.5 L11.2 14.7 L15.5 10"/></svg>
+          <span>Attendance</span>
+        </a>
+
+        <a href="#dashboard" class="module" data-permission="settings" style="--i: 5; --tone: mediumseagreen">
+          <svg viewBox="0 0 24 24"><path d="M4 8 H18 M14 4 L18 8 L14 12"/><path d="M20 16 H6 M10 12 L6 16 L10 20"/></svg>
+          <span>Shift</span>
+        </a>
+
+        <a href="#dashboard" class="module" data-permission="settings" style="--i: 6; --tone: hotpink">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20 C3 15.5 6 13.5 9 13.5 C12 13.5 15 15.5 15 20"/><circle cx="17" cy="9" r="2.5"/><path d="M17 13.8 C19.8 13.8 21.5 15.5 21.5 19"/></svg>
+          <span>Customer</span>
+        </a>
+
+        <a href="#dashboard" class="module" data-permission="settings" style="--i: 7; --tone: orangered">
+          <svg viewBox="0 0 24 24"><path d="M3 10 L12 4 L21 10 V20 H3 Z"/><path d="M8 20 V14 H16 V20"/><path d="M8 17 H16"/></svg>
+          <span>Inventory</span>
+        </a>
+
+        <a href="#report" class="module" data-permission="report" style="--i: 8; --tone: deepskyblue">
+          <svg viewBox="0 0 24 24"><path d="M5 3 H14 L19 8 V21 H5 Z"/><path d="M14 3 V8 H19"/><path d="M9 17 V14 M12 17 V11 M15 17 V13"/></svg>
+          <span>Report</span>
+        </a>
+
+        <a href="#settings" class="module" style="--i: 9; --tone: mediumpurple">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.3 5.3 L7.1 7.1 M16.9 16.9 L18.7 18.7 M18.7 5.3 L16.9 7.1 M7.1 16.9 L5.3 18.7"/></svg>
+          <span>Settings</span>
+        </a>
+
+        <a href="#settings/security/log" class="module" data-permission="security" style="--i: 10; --tone: dodgerblue">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4 V20 M9 10 H21"/></svg>
+          <span>Back Office</span>
+        </a>
+
+      </div>
+    </main>
+  </section>
+  <!-- MWISHO WA DASHBOARD -->
+
+
+  <!-- ===================================================
+       HII NI DOCK (UPAU WA KUSHOTO WA KURASA ZOTE ZA ORDER)
+       =================================================== -->
+  <aside class="dock glass" id="dock">
+    <a href="#dashboard" class="dock-brand" title="Home">R</a>
+
+    <a href="#tables" class="dock-item" data-dock="tables" data-permission="order">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5"/></svg>
+      <span>Tables</span>
+    </a>
+
+    <a href="#kitchen" class="dock-item" data-dock="kitchen" data-permission="kitchen">
+      <svg viewBox="0 0 24 24"><path d="M5 11 H19 V18 A3 3 0 0 1 16 21 H8 A3 3 0 0 1 5 18 Z"/><path d="M3 11 H21 M9 7 C9 5 11 5 11 3 M14 7 C14 5 16 5 16 3"/></svg>
+      <span>Kitchen</span>
+    </a>
+
+    <a href="#dashboard" class="dock-item dock-bottom">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      <span>Home</span>
+    </a>
+  </aside>
+
+
+  <!-- ===================================================
+       HII NI TABLES (RAMANI YA MEZA NA ODA ZA KUCHUKUA)
+       =================================================== -->
+  <section class="view order-main" id="view-tables" hidden>
+
+    <!-- KICHWA: JINA LA UKURASA, SEARCH NA MTUMIAJI -->
+    <header class="order-top">
+      <div>
+        <p class="eyebrow">Floor map</p>
+        <h1 class="order-title">Tables</h1>
+      </div>
+
+      <label class="search-box glass">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15 L21 21"/></svg>
+        <input type="text" id="search-input" placeholder="Search table or order...">
+      </label>
+
+      <!-- MTUMIAJI ALIYEINGIA: KUBONYEZA KUNAFUNGUA MENYU (WASIFU, CUSTOMIZE, LOG OUT) -->
+      <div class="user-wrap">
+        <button type="button" class="user-chip glass" id="user-chip" aria-haspopup="true" aria-expanded="false">
+          <span class="user-initial" id="user-initial"></span>
+          <span class="user-text">
+            <strong id="user-name"></strong>
+            <small id="user-role-small"></small>
+          </span>
+        </button>
+
+        <div class="user-menu glass" id="user-menu" hidden>
+          <div class="user-menu-head">
+            <span class="user-initial user-initial-big" id="menu-initial"></span>
+            <div class="user-menu-names">
+              <strong id="menu-name"></strong>
+              <small id="menu-email"></small>
+            </div>
+          </div>
+          <p class="menu-meta"><span class="role-pill" id="menu-role"></span><span id="menu-company"></span></p>
+          <a href="#settings/account/profile" class="menu-link">My profile</a>
+          <a href="#settings/customize/background" class="menu-link">Customize</a>
+          <button type="button" class="menu-link menu-danger" id="menu-logout">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTERS: data-filter NDIYO INAAMUA MEZA ZIPI ZIONYESHWE -->
+    <div class="chips">
+      <button type="button" class="chip chip-active" data-filter="all">All</button>
+      <button type="button" class="chip" data-filter="available">
+        <span class="chip-dot dot-free"></span><span>Available (<span id="count-available">0</span>)</span>
+      </button>
+      <button type="button" class="chip" data-filter="confirm">
+        <span class="chip-dot dot-confirm"></span><span>To Confirm (<span id="count-confirm">0</span>)</span>
+      </button>
+      <button type="button" class="chip" data-filter="unpaid">
+        <span class="chip-dot dot-unpaid"></span><span>Unpaid (<span id="count-unpaid">0</span>)</span>
+      </button>
+
+      <!-- VITUFE VYA UPANDE WA KULIA -->
+      <button type="button" class="size-toggle" id="size-toggle">Bigger tables</button>
+      <button type="button" class="add-table" id="new-order-button">+ Takeaway / Self delivery</button>
+      <button type="button" class="add-table" id="add-table-button">+ Add table</button>
+      <button type="button" class="add-zone" id="add-zone-button">+ Add zone</button>
+    </div>
+
+    <!-- ODA ZISIZO ZA MEZA (TAKEAWAY NA DELIVERY): JAVASCRIPT INAZIJAZA -->
+    <section class="offtable glass" id="offtable" hidden>
+      <p class="eyebrow">Takeaway &amp; Self delivery</p>
+      <div class="offtable-list" id="offtable-list"></div>
+    </section>
+
+    <!-- KANDA ZA MEZA (JAVASCRIPT INAZIJAZA) -->
+    <main class="zones" id="zones"></main>
+  </section>
+  <!-- MWISHO WA TABLES -->
+
+
+  <!-- ===================================================
+       HII NI TICKET (UKURASA WA KUCHUKUA ODA: MENU KUSHOTO, ODA KULIA)
+       =================================================== -->
+  <section class="view order-main" id="view-ticket" hidden>
+
+    <header class="order-top">
+      <button type="button" class="pill-button" id="ticket-back">&larr; Tables</button>
+      <div>
+        <p class="eyebrow" id="ticket-kicker"></p>
+        <h1 class="order-title" id="ticket-title"></h1>
+      </div>
+      <span class="status-pill" id="ticket-status"></span>
+    </header>
+
+    <div class="pos">
+
+      <!-- MENU: KATEGORIA, SEARCH NA VITU -->
+      <div class="pos-menu">
+        <div class="pos-tools">
+          <label class="search-box glass wide-search">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15 L21 21"/></svg>
+            <input type="text" id="menu-search" placeholder="Search menu...">
+          </label>
+          <button type="button" class="add-table" id="custom-item-button">+ Custom item</button>
+        </div>
+        <div class="category-tabs" id="category-tabs"></div>
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+
+      <!-- ODA: VITU ALIVYOCHAGUA, JUMLA NA VITUFE -->
+      <aside class="pos-ticket glass">
+        <p class="eyebrow">Current order</p>
+        <h2 class="ticket-heading" id="ticket-number"></h2>
+        <div class="ticket-lines" id="ticket-lines"></div>
+        <dl class="totals" id="ticket-totals"></dl>
+        <div class="ticket-buttons">
+          <button type="button" class="action" id="discount-button">Discount</button>
+          <button type="button" class="action" id="bill-button">Print bill</button>
+          <button type="button" class="action action-main" id="send-button">Send to kitchen</button>
+          <button type="button" class="action action-ok" id="pay-button">Pay</button>
+          <button type="button" class="action action-danger" id="cancel-order-button">Cancel order</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <!-- MWISHO WA TICKET -->
+
+
+  <!-- ===================================================
+       HII NI KITCHEN (JIKONI: ODA ZINAZOSUBIRI, ZINAPIKWA, ZIMEKAMILIKA)
+       =================================================== -->
+  <section class="view order-main" id="view-kitchen" hidden>
+    <header class="order-top">
+      <div>
+        <p class="eyebrow">Kitchen display</p>
+        <h1 class="order-title">Kitchen</h1>
+      </div>
+    </header>
+    <div class="kitchen-board" id="kitchen-board"></div>
+  </section>
+  <!-- MWISHO WA KITCHEN -->
+
+
+  <!-- ===================================================
+       HII NI ORDER RECORD (UKURASA WAKE MWENYEWE, SIO SEHEMU YA ORDER)
+       Historia ya oda zote, na vichujio vya wakati wowote.
+       =================================================== -->
+  <section class="view standalone-view" id="view-records" hidden>
+
+    <header class="order-top">
+      <button type="button" class="pill-button" id="records-back">&larr; Home</button>
+      <div>
+        <p class="eyebrow">History</p>
+        <h1 class="order-title">Order Record</h1>
+      </div>
+    </header>
+
+    <!-- VICHUJIO: KIPINDI, TAREHE, MALIPO, HALI NA KUTAFUTA -->
+    <div class="filter-card glass">
+      <div class="chips" id="period-chips">
+        <button type="button" class="chip chip-active" data-period="today">Today</button>
+        <button type="button" class="chip" data-period="yesterday">Yesterday</button>
+        <button type="button" class="chip" data-period="week">This week</button>
+        <button type="button" class="chip" data-period="month">This month</button>
+        <button type="button" class="chip" data-period="all">All time</button>
+        <button type="button" class="chip" data-period="custom">Custom</button>
+      </div>
+
+      <div class="filter-row">
+        <label class="drawer-field">
+          <span>From</span>
+          <input type="date" id="records-from">
+        </label>
+        <label class="drawer-field">
+          <span>To</span>
+          <input type="date" id="records-to">
+        </label>
+        <label class="drawer-field">
+          <span>Payment</span>
+          <select id="records-method">
+            <option value="all">All methods</option>
+            <option value="cash">Cash</option>
+            <option value="mobile">Mobile money</option>
+            <option value="card">Card</option>
+          </select>
+        </label>
+        <label class="drawer-field">
+          <span>Status</span>
+          <select id="records-status">
+            <option value="paid">Paid</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="all">Paid and cancelled</option>
+          </select>
+        </label>
+        <label class="drawer-field filter-search">
+          <span>Search</span>
+          <input type="text" id="records-search" placeholder="Order number, table or name">
+        </label>
+      </div>
+
+      <div class="button-row filter-buttons">
+        <button type="button" class="action" id="records-clear">Clear filters</button>
+        <button type="button" class="action action-main" id="records-export">Download CSV</button>
+      </div>
+    </div>
+
+    <div class="summary" id="records-summary"></div>
+    <p class="records-count" id="records-count"></p>
+    <div class="records-box glass" id="records-list"></div>
+  </section>
+  <!-- MWISHO WA ORDER RECORD -->
+
+
+  <!-- ===================================================
+       HII NI REPORT (UKURASA WAKE MWENYEWE)
+       Kushoto: orodha ya ripoti (Sales Data na Export). Kulia: ripoti uliyochagua.
+       Anwani: #report/overview, #report/order, #report/checkout, #report/tax,
+               #report/product, #report/exports
+       =================================================== -->
+  <section class="view standalone-view" id="view-report" hidden>
+
+    <!-- KICHWA: HOME KUSHOTO, HELP CENTER KULIA (JINA "Reports" LIPO KWENYE ORODHA YA KUSHOTO TU) -->
+    <header class="order-top">
+      <button type="button" class="pill-button" id="report-back">&larr; Home</button>
+      <button type="button" class="pill-button help-button" id="help-button">Help center</button>
+    </header>
+
+    <div class="report-layout">
+
+      <!-- ORODHA YA RIPOTI (JAVASCRIPT INAIJAZA) -->
+      <aside class="report-nav glass" id="report-nav"></aside>
+
+      <div class="report-content">
+
+        <!-- KICHUJIO: KIPINDI, TAREHE NA AINA YA ODA (OVERVIEW NA PRODUCT REPORT) -->
+        <div class="filter-card glass" id="report-filter">
+          <div class="chips" id="report-period-chips">
+            <button type="button" class="chip chip-active" data-period="today">Today</button>
+            <button type="button" class="chip" data-period="yesterday">Yesterday</button>
+            <button type="button" class="chip" data-period="week">This week</button>
+            <button type="button" class="chip" data-period="month">This month</button>
+            <button type="button" class="chip" data-period="all">All time</button>
+            <button type="button" class="chip" data-period="custom">Custom</button>
+          </div>
+          <div class="filter-row">
+            <label class="drawer-field">
+              <span>From</span>
+              <input type="date" id="report-from">
+            </label>
+            <label class="drawer-field">
+              <span>To</span>
+              <input type="date" id="report-to">
+            </label>
+            <label class="drawer-field">
+              <span>Order type</span>
+              <select id="report-type">
+                <option value="all">All types</option>
+                <option value="dine-in">Dine-in</option>
+                <option value="takeaway">Takeaway</option>
+                <option value="delivery">Self delivery</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+
+        <!-- ============ OVERVIEW ============ -->
+        <div class="report-page" data-report="overview" hidden>
+
+          <!-- 1. ODA ZINAZOENDELEA: DUKANI AU MTANDAONI -->
+          <section class="ov-block glass">
+            <div class="ov-head">
+              <h2>Ongoing orders summary</h2>
+              <div class="chips" id="ongoing-chips">
+                <button type="button" class="chip chip-active" data-ongoing="store">In store</button>
+                <button type="button" class="chip" data-ongoing="online">Online</button>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><small>Unpaid amount</small><strong id="ov-unpaid-amount"></strong></div>
+              <div class="stat-box"><small>Unpaid orders</small><strong id="ov-unpaid-orders"></strong></div>
+              <div class="stat-box"><small>Split order paid</small><strong id="ov-split-paid"></strong></div>
+            </div>
+            <p class="settings-note ov-note">Live: all orders that are still open right now.</p>
+          </section>
+
+          <!-- 2. ODA ZILIZOKAMILIKA: GRAPH YA AMOUNT NA QUANTITY (LINE AU BAR) -->
+          <section class="ov-block glass">
+            <div class="ov-head">
+              <h2>Completed orders summary</h2>
+              <div class="chips" id="chart-type-chips">
+                <button type="button" class="chip chip-active" data-chart="line">Line</button>
+                <button type="button" class="chip" data-chart="bar">Bar</button>
+              </div>
+            </div>
+            <p class="settings-note ov-note">Dine-in, takeaway and self delivery orders that were paid.</p>
+            <div class="chart-legend">
+              <span><i class="legend-dot legend-amount"></i> Amount</span>
+              <span><i class="legend-dot legend-quantity"></i> Quantity</span>
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <svg id="overview-chart" role="img" aria-label="Completed orders chart"></svg>
+              <div class="chart-tip" id="chart-tip" hidden></div>
+            </div>
+          </section>
+
+          <!-- 3. MAUZO HALISI: AMOUNT - REFUND = ACTUAL SALES -->
+          <section class="ov-block glass">
+            <div class="equation">
+              <div class="eq-box"><small>Amount</small><strong id="eq-amount"></strong><span id="eq-amount-qty"></span></div>
+              <div class="eq-op">&minus;</div>
+              <div class="eq-box"><small>Refund amount</small><strong id="eq-refund"></strong><span id="eq-refund-qty"></span></div>
+              <div class="eq-op">=</div>
+              <div class="eq-box eq-result"><small>Actual sales</small><strong id="eq-actual"></strong></div>
+            </div>
+          </section>
+        </div>
+
+
+        <!-- ============ ORDER REPORT (YATAJAZWA BAADAYE) ============ -->
+        <div class="report-page" data-report="order" hidden>
+          <h2 class="report-group">Order Report</h2>
+          <div class="placeholder glass">
+            <p>This report is being prepared.</p>
+            <p class="settings-note">Tell us what it should show and it will appear here, with its own graph.</p>
+          </div>
+        </div>
+
+        <!-- ============ CHECKOUT REPORT (YATAJAZWA BAADAYE) ============ -->
+        <div class="report-page" data-report="checkout" hidden>
+          <h2 class="report-group">Checkout Report</h2>
+          <div class="placeholder glass">
+            <p>This report is being prepared.</p>
+            <p class="settings-note">Tell us what it should show and it will appear here, with its own graph.</p>
+          </div>
+        </div>
+
+        <!-- ============ TAX REPORT (YATAJAZWA BAADAYE) ============ -->
+        <div class="report-page" data-report="tax" hidden>
+          <h2 class="report-group">Tax Report</h2>
+          <div class="placeholder glass">
+            <p>This report is being prepared.</p>
+            <p class="settings-note">Tell us what it should show and it will appear here, with its own graph.</p>
+          </div>
+        </div>
+
+        <!-- ============ PRODUCT REPORT ============ -->
+        <div class="report-page" data-report="product" hidden>
+          <h2 class="report-group">Product Report</h2>
+          <p class="settings-note report-note">Based on paid orders in the period above. Add-ons are extras with a price; modifiers are free options such as &ldquo;No onions&rdquo;. Set them up in Settings &rarr; Menu. Press &ldquo;View graph&rdquo; inside any report to see it as a chart.</p>
+          <!-- MAJOPO MANNE (JAVASCRIPT INAYAJAZA): YAKIBONYEZWA YANAFUNGUKA -->
+          <div id="report-panels"></div>
+        </div>
+
+        <!-- ============ EXPORT LIST ============ -->
+        <div class="report-page" data-report="exports" hidden>
+          <h2 class="report-group">Export List</h2>
+          <p class="settings-note report-note">Every file exported from R-Sphere, with who exported it and when. Only the owner and people with access to reports can see this list.</p>
+          <div class="records-box glass" id="export-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- MWISHO WA REPORT -->
+
+
+  <!-- ===================================================
+       HII NI SETTINGS (MTI WA MANENO KAMA OSINT FRAMEWORK + FEATURE KULIA)
+       Mti: Settings -> makundi (Business, Payment settings, Menu, Security, Account)
+            -> vipengele vya kundi lililobonyezwa (vinatokea mbele yake).
+       Feature: fomu au orodha ya kipengele ulichobonyeza.
+       Anwani: #settings/kundi/kipengele, mfano #settings/payment/tax
+       =================================================== -->
+  <section class="view settings-view" id="view-settings" hidden>
+    <div class="settings-shell glass" id="settings-shell" data-level="1">
+
+      <header class="settings-top">
+        <button type="button" class="pill-button" id="settings-back">&larr; <span id="settings-back-label">Home</span></button>
+        <div>
+          <p class="eyebrow">Control panel</p>
+          <h1 class="order-title">Settings</h1>
+        </div>
+        <!-- HOME: KUTOKA SEHEMU YOYOTE YA SETTINGS KURUDI MOJA KWA MOJA KWENYE DASHBOARD -->
+        <a href="#dashboard" class="pill-button home-right" id="settings-home">Home</a>
+      </header>
+
+      <div class="settings-columns">
+
+        <!-- MTI WA SETTINGS (MTINDO WA OSINT FRAMEWORK): bonyeza kundi, orodha yake inatokea kulia kwake
+             kwa mistari inayounganisha. JavaScript inauchora ndani ya SVG hii. -->
+        <div class="tree-wrap" id="tree-wrap">
+          <svg class="settings-tree" id="settings-tree" role="tree" aria-label="Settings"></svg>
+        </div>
+
+        <!-- FEATURE: INAFUNGUKA KULIA UKIBONYEZA KIPENGELE CHA MWISHO KWENYE MTI -->
+        <div class="settings-col col-content" id="col-content">
+          <p class="settings-hint" id="settings-hint"></p>
+          <h2 class="content-title" id="content-title"></h2>
+
+          <!-- ============ BUSINESS > BUSINESS DETAILS ============ -->
+          <div class="settings-page" data-page="business/details" hidden>
+            <form class="settings-form" id="business-form">
+              <label class="drawer-field">
+                <span>Business name (shown on receipts)</span>
+                <input type="text" id="set-business">
+              </label>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>TIN (optional)</span>
+                  <input type="text" id="set-tin" maxlength="20">
+                </label>
+                <label class="drawer-field">
+                  <span>Receipt footer</span>
+                  <input type="text" id="set-footer" maxlength="60">
+                </label>
+              </div>
+              <div class="switch-row">
+                <span>Print &ldquo;Non-fiscal receipt&rdquo; line<small>Turn off only if you issue EFD/VFD receipts</small></span>
+                <label class="switch"><input type="checkbox" id="set-nonfiscal"><span class="slider"></span></label>
+              </div>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ STORE INFO > STORE DETAILS ============ -->
+          <div class="settings-page" data-page="store/details" hidden>
+            <form class="settings-form" id="store-form">
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Store code</span>
+                  <input type="text" id="store-code" maxlength="16" placeholder="e.g. ISS-001">
+                </label>
+                <label class="drawer-field">
+                  <span>Store name</span>
+                  <input type="text" id="store-name" maxlength="40">
+                </label>
+              </div>
+              <label class="drawer-field">
+                <span>Contact number</span>
+                <input type="tel" id="store-phone" maxlength="24" placeholder="+255 7XX XXX XXX">
+              </label>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Country</span>
+                  <select id="store-country"></select>
+                </label>
+                <label class="drawer-field">
+                  <span>Time zone</span>
+                  <select id="store-timezone"></select>
+                </label>
+              </div>
+              <label class="drawer-field">
+                <span>Location (address or area)</span>
+                <input type="text" id="store-address" maxlength="80" placeholder="e.g. Karatu, Arusha">
+              </label>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Latitude (optional)</span>
+                  <input type="text" id="store-lat" inputmode="decimal">
+                </label>
+                <label class="drawer-field">
+                  <span>Longitude (optional)</span>
+                  <input type="text" id="store-lng" inputmode="decimal">
+                </label>
+              </div>
+              <div class="button-row">
+                <button type="button" class="action" id="store-locate">Use my current location</button>
+                <a class="action" id="store-map" href="#" target="_blank" rel="noopener" hidden>Open in Maps</a>
+              </div>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ STORE INFO > BUSINESS HOURS ============ -->
+          <div class="settings-page" data-page="store/hours" hidden>
+            <p class="status-line"><span class="status-dot" id="hours-dot"></span><span id="hours-status"></span></p>
+            <p class="settings-note">Choose the days, then the opening and closing time. You can add more than one set of hours, for example a lunch shift and an evening shift. A closing time earlier than the opening time means after midnight.</p>
+            <div id="hours-list"></div>
+            <div class="button-row">
+              <button type="button" class="action" id="hours-add">+ Add business hours</button>
+              <button type="button" class="action action-main" id="hours-save">Save hours</button>
+            </div>
+          </div>
+
+          <!-- ============ STORE INFO > SUBSCRIPTION ============ -->
+          <div class="settings-page" data-page="store/subscription" hidden>
+            <form class="settings-form" id="subscription-form">
+              <dl class="profile-lines">
+                <div><dt>Product</dt><dd>R-Sphere</dd></div>
+                <div><dt>Version</dt><dd id="app-version"></dd></div>
+                <div><dt>Status</dt><dd id="subscription-status"></dd></div>
+              </dl>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Plan</span>
+                  <input type="text" id="sub-plan" maxlength="24" placeholder="e.g. Standard">
+                </label>
+                <label class="drawer-field">
+                  <span>Expires on</span>
+                  <input type="date" id="sub-expires">
+                </label>
+              </div>
+              <p class="settings-note">Enter the expiry date given by your provider. A reminder appears on the dashboard 14 days before it ends.</p>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > CURRENCY ============ -->
+          <div class="settings-page" data-page="payment/currency" hidden>
+            <form class="settings-form" id="currency-form">
+              <p class="settings-note">The currency name is printed after every amount, on screen and on receipts.</p>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Currency</span>
+                  <input type="text" id="set-currency" maxlength="5">
+                </label>
+                <label class="drawer-field">
+                  <span>Decimal places</span>
+                  <select id="set-decimals">
+                    <option value="0">0 (TZS 1,500)</option>
+                    <option value="2">2 (TZS 1,500.00)</option>
+                  </select>
+                </label>
+              </div>
+              <p class="preview-line" id="currency-preview"></p>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > ROUND-UP ============ -->
+          <div class="settings-page" data-page="payment/rounding" hidden>
+            <form class="settings-form" id="rounding-form">
+              <p class="settings-note">Round the final total so customers pay easy amounts. The difference is shown on the bill as &ldquo;Rounding&rdquo;.</p>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Round total to</span>
+                  <select id="set-round-to">
+                    <option value="0">No rounding</option>
+                    <option value="10">10</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="500">500</option>
+                    <option value="1000">1,000</option>
+                  </select>
+                </label>
+                <label class="drawer-field">
+                  <span>Direction</span>
+                  <select id="set-round-mode">
+                    <option value="nearest">Nearest</option>
+                    <option value="up">Always round up</option>
+                    <option value="down">Always round down</option>
+                  </select>
+                </label>
+              </div>
+              <p class="preview-line" id="rounding-preview"></p>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > PAYMENT METHODS ============ -->
+          <div class="settings-page" data-page="payment/methods" hidden>
+            <p class="settings-note">Turn methods on or off. Only the ones turned on appear when you take payment. At least one must stay on.</p>
+            <div id="method-list"></div>
+            <p class="settings-label">Add a method</p>
+            <form class="inline-form" id="method-form">
+              <input type="text" id="method-name" placeholder="e.g. Bank transfer, Room charge" maxlength="24" required>
+              <label class="check-line"><input type="checkbox" id="method-cash"> Counts as cash (asks amount received, gives change)</label>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > TAX ============ -->
+          <div class="settings-page" data-page="payment/tax" hidden>
+            <form class="settings-form" id="tax-form">
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Tax name</span>
+                  <input type="text" id="set-tax-name" maxlength="14" placeholder="VAT">
+                </label>
+                <label class="drawer-field">
+                  <span>Tax (%)</span>
+                  <input type="number" id="set-tax" min="0" max="100" step="0.5">
+                </label>
+              </div>
+              <label class="drawer-field">
+                <span>How tax is charged</span>
+                <select id="set-tax-mode">
+                  <option value="add">Added on top of the prices</option>
+                  <option value="included">Already included in the prices</option>
+                </select>
+              </label>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > SERVICE FEE ============ -->
+          <div class="settings-page" data-page="payment/service" hidden>
+            <form class="settings-form" id="service-form">
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Service fee (%)</span>
+                  <input type="number" id="set-service" min="0" max="100" step="0.5">
+                </label>
+                <label class="drawer-field">
+                  <span>Charge it on</span>
+                  <select id="set-service-applies">
+                    <option value="all">All orders</option>
+                    <option value="dine-in">Dine-in orders only</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > PACKING FEE ============ -->
+          <div class="settings-page" data-page="payment/packing" hidden>
+            <form class="settings-form" id="packing-form">
+              <div class="switch-row">
+                <span>Charge a packing fee<small>Added to takeaway and delivery orders only</small></span>
+                <label class="switch"><input type="checkbox" id="set-packing-on"><span class="slider"></span></label>
+              </div>
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Charge</span>
+                  <select id="set-packing-mode">
+                    <option value="order">Once per order</option>
+                    <option value="item">For every item</option>
+                  </select>
+                </label>
+                <label class="drawer-field">
+                  <span>Amount</span>
+                  <input type="number" id="set-packing-amount" min="0" step="any">
+                </label>
+              </div>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > ADDITIONAL CHARGES ============ -->
+          <div class="settings-page" data-page="payment/extra" hidden>
+            <p class="settings-note">Any other fee you want on the bill, for example a delivery fee or corkage. Each one can be a fixed amount or a percent.</p>
+            <div id="extra-list"></div>
+            <p class="settings-label">Add a charge</p>
+            <form class="inline-form" id="extra-form">
+              <input type="text" id="extra-name" placeholder="Charge name" maxlength="24" required>
+              <select id="extra-type">
+                <option value="fixed">Fixed amount</option>
+                <option value="percent">Percent (%)</option>
+              </select>
+              <input type="number" id="extra-value" min="0" step="any" placeholder="Value" required>
+              <select id="extra-applies">
+                <option value="all">All orders</option>
+                <option value="dine-in">Dine-in</option>
+                <option value="takeaway">Takeaway</option>
+                <option value="delivery">Delivery</option>
+              </select>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > DISCOUNT ============ -->
+          <div class="settings-page" data-page="payment/discount" hidden>
+            <form class="settings-form" id="discount-settings-form">
+              <div class="switch-row">
+                <span>Allow discounts<small>When off, the Discount button is disabled on every order</small></span>
+                <label class="switch"><input type="checkbox" id="set-disc-on"><span class="slider"></span></label>
+              </div>
+              <label class="drawer-field">
+                <span>Quick buttons (percent, separated by commas)</span>
+                <input type="text" id="set-disc-presets" placeholder="5, 10, 15">
+              </label>
+              <label class="drawer-field">
+                <span>Ask for my password when a discount is above (%)</span>
+                <input type="number" id="set-disc-limit" min="0" max="100" step="1">
+              </label>
+              <p class="settings-note">Use 100 to never ask. Every discount is written in the activity log with who gave it.</p>
+              <button type="submit" class="action action-main">Save</button>
+            </form>
+          </div>
+
+          <!-- ============ PAYMENT SETTINGS > SPECIAL DISCOUNTS ============ -->
+          <div class="settings-page" data-page="payment/special" hidden>
+            <p class="settings-note">Named discounts applied with one tap from the Discount window, for example Staff meal or VIP.</p>
+            <div id="special-list"></div>
+            <p class="settings-label">Add a special discount</p>
+            <form class="inline-form" id="special-form">
+              <input type="text" id="special-name" placeholder="e.g. Staff meal" maxlength="24" required>
+              <select id="special-type">
+                <option value="percent">Percent (%)</option>
+                <option value="amount">Fixed amount</option>
+              </select>
+              <input type="number" id="special-value" min="0" step="any" placeholder="Value" required>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+          </div>
+
+          <!-- ============ MENU > CATEGORIES ============ -->
+          <div class="settings-page" data-page="menu/categories" hidden>
+            <form class="inline-form" id="category-form">
+              <input type="text" id="category-name" placeholder="e.g. Drinks" required>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+            <div id="category-list"></div>
+          </div>
+
+          <!-- ============ MENU > MENU ITEMS ============ -->
+          <div class="settings-page" data-page="menu/items" hidden>
+            <form class="inline-form" id="item-form">
+              <input type="text" id="item-name" placeholder="Item name" required>
+              <input type="number" id="item-price" min="0" step="any" placeholder="Price" required>
+              <select id="item-category"></select>
+              <!-- PICHA YA BIDHAA (SI LAZIMA): INABANWA KUWA NDOGO NA KUHIFADHIWA KWENYE KIFAA HIKI -->
+              <label class="photo-pick">
+                <span>Photo (optional)</span>
+                <input type="file" id="item-image" accept="image/*">
+              </label>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+            <div id="item-list"></div>
+          </div>
+
+          <!-- ============ MENU > ADD-ONS ============ -->
+          <div class="settings-page" data-page="menu/addons" hidden>
+            <p class="settings-note">Extras the customer pays for, for example Extra cheese or Extra egg. They are added to an item on the order screen and charged for every unit of that item.</p>
+            <form class="inline-form" id="addon-form">
+              <input type="text" id="addon-name" placeholder="Add-on name" maxlength="30" required>
+              <input type="number" id="addon-price" min="0" step="any" placeholder="Price" required>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+            <div id="addon-list"></div>
+          </div>
+
+          <!-- ============ MENU > MODIFIERS ============ -->
+          <div class="settings-page" data-page="menu/modifiers" hidden>
+            <p class="settings-note">Free options, for example No onions, Well done or Extra spicy. They are sent to the kitchen with the item and are counted in the Top modifier report.</p>
+            <form class="inline-form" id="modifier-form">
+              <input type="text" id="modifier-name" placeholder="Modifier name" maxlength="30" required>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+            <div id="modifier-list"></div>
+          </div>
+
+          <!-- ============ SECURITY > ACTIVITY LOG ============ -->
+          <div class="settings-page" data-page="security/log" hidden>
+            <p class="settings-note">Every important action is written here with who did it and when. Entries are chained together, so any change or removal can be detected. Nobody can delete the log from the app.</p>
+            <div class="chips">
+              <button type="button" class="chip chip-active" data-log-filter="all">All</button>
+              <button type="button" class="chip" data-log-filter="money">Money</button>
+              <button type="button" class="chip" data-log-filter="void">Voids &amp; cancels</button>
+              <button type="button" class="chip" data-log-filter="delete">Deletes</button>
+              <button type="button" class="chip" data-log-filter="security">Security</button>
+            </div>
+            <div class="button-row">
+              <button type="button" class="action" id="verify-log">Verify integrity</button>
+              <button type="button" class="action action-main" id="export-evidence">Export evidence</button>
+            </div>
+            <div class="log-box" id="log-list"></div>
+          </div>
+
+          <!-- ============ SECURITY > RECOVERY ============ -->
+          <div class="settings-page" data-page="security/recovery" hidden>
+            <p class="settings-note">Deleted tables, zones, menu items and settings are kept here and can be restored. Orders are never deleted, only cancelled or paid.</p>
+            <p class="settings-label">Deleted items</p>
+            <div id="trash-list"></div>
+            <p class="settings-label">Automatic copies</p>
+            <p class="settings-note">A copy of all data is saved once a day and before any restore or reset.</p>
+            <div id="snapshot-list"></div>
+            <p class="settings-label">Start fresh</p>
+            <p class="settings-note">Clears tables, menu and orders. A copy is saved first, so it can be restored.</p>
+            <button type="button" class="action action-danger" id="reset-data">Start fresh</button>
+          </div>
+
+          <!-- ============ SECURITY > BACKUP ============ -->
+          <div class="settings-page" data-page="security/backup" hidden>
+            <p class="settings-note">Download a copy of your data and keep it somewhere safe (email, flash disk). Restore it any time. Both need your password.</p>
+            <div class="button-row">
+              <button type="button" class="action action-main" id="download-backup">Download backup</button>
+              <button type="button" class="action" id="restore-backup">Restore from file</button>
+            </div>
+            <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          </div>
+
+          <!-- ============ SECURITY > PRIVACY & DATA ============ -->
+          <div class="settings-page" data-page="security/privacy" hidden>
+            <p class="settings-note">Data stays in this browser. Customer names are optional. You can export everything about your account, or erase customer names from old orders while keeping the money records.</p>
+            <div class="button-row">
+              <button type="button" class="action" id="export-my-data">Export my data</button>
+              <button type="button" class="action" id="erase-customers">Erase customer names</button>
+              <button type="button" class="action" id="read-privacy">Privacy notice</button>
+            </div>
+          </div>
+
+          <!-- ============ CUSTOMIZE > BACKGROUND ============ -->
+          <div class="settings-page" data-page="customize/background" hidden>
+            <p class="settings-note">Choose how the background behaves. These choices belong to your own account only.</p>
+            <p class="settings-label">Mode</p>
+            <div class="chips" id="scene-mode-chips"></div>
+            <div id="scene-auto-options"></div>
+            <div id="scene-source-box">
+              <p class="settings-label">Change between</p>
+              <div class="chips" id="scene-source-chips"></div>
+            </div>
+
+            <p class="settings-label">Restaurant photos</p>
+            <div class="scene-grid" id="scene-grid-restaurant"></div>
+
+            <p class="settings-label">Savanna scenes</p>
+            <div class="scene-grid" id="scene-grid"></div>
+
+            <!-- PICHA ZA MTUMIAJI: ANAZIPAKIA KUTOKA KOMPYUTA YAKE AU ANAWEKA LINK; ZINAKUWA BACKGROUND YA MFUMO -->
+            <p class="settings-label">My photos</p>
+            <div class="photo-actions">
+              <button type="button" class="action action-main" id="photo-upload-button">+ Upload a photo</button>
+              <input type="file" id="photo-upload" accept="image/*" multiple hidden>
+            </div>
+            <form class="inline-form" id="photo-link-form">
+              <input type="url" id="photo-link" placeholder="...or paste a picture link (https://...)">
+              <button type="submit" class="action">Add link</button>
+            </form>
+            <div class="scene-grid" id="scene-grid-mine"></div>
+            <p class="settings-note" id="photo-note"></p>
+            <p class="settings-note" id="scene-hint"></p>
+          </div>
+
+          <!-- ============ CUSTOMIZE > COLORS & STYLE ============ -->
+          <div class="settings-page" data-page="customize/colors" hidden>
+            <p class="settings-note">Make R-Sphere look the way you like. Changes apply straight away.</p>
+            <p class="settings-label">Accent color</p>
+            <div class="swatches" id="accent-swatches"></div>
+            <p class="settings-label">Panel style</p>
+            <div class="chips" id="glass-chips"></div>
+            <div id="motion-row"></div>
+            <button type="button" class="action" id="customize-reset">Reset to the default look</button>
+          </div>
+
+          <!-- ============ CUSTOMIZE > DASHBOARD ============ -->
+          <div class="settings-page" data-page="customize/dashboard" hidden>
+            <label class="drawer-field">
+              <span>Display name</span>
+              <input type="text" id="pref-name" maxlength="24" placeholder="e.g. David">
+            </label>
+            <p class="settings-note">Shown next to your avatar and on the dashboard instead of your email.</p>
+            <p class="settings-label">Clock</p>
+            <div class="chips" id="clock-chips"></div>
+          </div>
+
+          <!-- ============ STAFF > STAFF ACCOUNTS ============ -->
+          <div class="settings-page" data-page="staff/accounts" hidden>
+            <p class="settings-note">Everyone who works for you has their own account. Everything they do is written in the activity log with their name, so you always know who did what. You decide what each person can open.</p>
+            <p class="settings-label">Waiting for approval</p>
+            <div id="pending-list"></div>
+            <p class="settings-label">Your team</p>
+            <div id="staff-list"></div>
+            <p class="settings-label">Add a staff member</p>
+            <form class="inline-form" id="staff-form">
+              <input type="email" id="staff-email" placeholder="Email" required>
+              <select id="staff-role"></select>
+              <input type="text" id="staff-role-name" placeholder="Role name" maxlength="24" hidden>
+              <input type="text" id="staff-password" placeholder="Temporary password (6+)" minlength="6" required>
+              <button type="submit" class="action action-main">Add</button>
+            </form>
+            <p class="settings-note">Staff can also create their own account from the sign-up page by entering your email as the owner. You will see their request above.</p>
+          </div>
+
+          <!-- ============ ACCOUNT > PROFILE ============ -->
+          <div class="settings-page" data-page="account/profile" hidden>
+            <dl class="profile-lines">
+              <div><dt>Company</dt><dd id="profile-name"></dd></div>
+              <div><dt>Email</dt><dd id="profile-email"></dd></div>
+              <div><dt>Role</dt><dd id="profile-role"></dd></div>
+              <div><dt>Auto log out</dt><dd id="idle-value"></dd></div>
+            </dl>
+            <p class="settings-label">What you can do</p>
+            <p class="settings-note" id="profile-access"></p>
+
+            <p class="settings-label">Change password</p>
+            <form class="settings-form" id="password-change-form">
+              <div class="form-row">
+                <label class="drawer-field">
+                  <span>Current password</span>
+                  <input type="password" id="pw-current" autocomplete="current-password" required>
+                </label>
+                <label class="drawer-field">
+                  <span>New password</span>
+                  <input type="password" id="pw-new" autocomplete="new-password" minlength="6" required>
+                </label>
+              </div>
+              <button type="submit" class="action">Change password</button>
+            </form>
+
+            <button type="button" class="action action-danger" id="settings-logout">Log out</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- MWISHO WA SETTINGS -->
+
+
+
+
+
+  <!-- ===================================================
+       HII NI DRAWER YA MEZA (INATOKEA KULIA UKIBONYEZA MEZA)
+       =================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <aside class="drawer glass" id="drawer">
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Close">&times;</button>
+
+    <p class="eyebrow" id="drawer-zone"></p>
+    <h2 class="drawer-title" id="drawer-title"></h2>
+    <span class="status-pill" id="drawer-status"></span>
+
+    <!-- MAELEZO YA ODA (YANAONEKANA MEZA IKIWA NA ODA TU) -->
+    <dl class="drawer-details" id="drawer-details">
+      <div><dt>Order</dt><dd id="d-order">-</dd></div>
+      <div><dt>Items</dt><dd id="d-items">-</dd></div>
+      <div><dt>Kitchen</dt><dd id="d-kitchen">-</dd></div>
+      <div><dt>Time open</dt><dd id="d-time">-</dd></div>
+      <div><dt>Total</dt><dd id="d-total">-</dd></div>
+    </dl>
+
+    <!-- MEZA WAZI: IDADI YA WATEJA -->
+    <label class="drawer-field" id="guests-field">
+      <span>Guests</span>
+      <input type="number" id="drawer-guests" value="2" min="1" max="30">
+    </label>
+
+    <!-- MEZA YENYE ODA: KUHAMISHA ODA KWENDA MEZA NYINGINE -->
+    <label class="drawer-field" id="move-field">
+      <span>Move order to</span>
+      <select id="move-select"></select>
+    </label>
+
+    <!-- VITUFE: JAVASCRIPT INAONYESHA VINAVYOHUSIKA NA HALI YA MEZA -->
+    <div class="drawer-actions">
+      <button type="button" class="action action-main" id="action-start">Start order</button>
+      <button type="button" class="action action-main" id="action-open-order">Open order</button>
+      <button type="button" class="action" id="action-move">Move order</button>
+      <button type="button" class="action action-danger" id="action-cancel">Cancel order</button>
+      <button type="button" class="action action-danger" id="action-delete">Delete table</button>
+    </div>
+  </aside>
+
+
+  <!-- ===================================================
+       HII NI MADIRISHA MADOGO (MODALS)
+       =================================================== -->
+
+  <!-- DIRISHA LA KUTHIBITISHA PASSWORD (KWA VITENDO VIZITO KAMA KUREJESHA AU KUFUTA DATA) -->
+  <div class="modal-backdrop" id="password-modal">
+    <form class="modal glass" id="password-form">
+      <p class="eyebrow">Security check</p>
+      <h2 class="modal-title" id="password-title">Confirm your password</h2>
+      <p class="settings-note" id="password-note"></p>
+
+      <label class="drawer-field">
+        <span>Password</span>
+        <input type="password" id="password-confirm" autocomplete="current-password" required>
+      </label>
+      <p class="form-message" id="password-message"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="password-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Confirm</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA TAARIFA YA FARAGHA -->
+  <div class="modal-backdrop" id="privacy-modal">
+    <div class="modal glass modal-wide">
+      <p class="eyebrow">Privacy notice</p>
+      <h2 class="modal-title">How R-Sphere treats data</h2>
+      <div class="privacy-text">
+        <p><strong>What is stored.</strong> Your company name, email, a scrambled (hashed) password, your menu, tables, orders and an activity log. Customer name or phone is optional.</p>
+        <p><strong>Where.</strong> In this browser on this device. Nothing is sent to anyone by this app.</p>
+        <p><strong>Who sees it.</strong> Only people who can log in to your account on this device.</p>
+        <p><strong>Kept for.</strong> Money records and the activity log are kept so you can prove what happened and meet tax record rules. Deleted items go to Recovery instead of disappearing.</p>
+        <p><strong>Your rights.</strong> You can export your data, correct it, and erase customer names at any time (Security page).</p>
+        <p><strong>Your duties.</strong> Collect only the customer details you need, tell customers why, protect your device and password, and report any data breach to the authority as the law requires. If you run this for a business, check registration and receipt (EFD/VFD) rules with your accountant or lawyer. This notice is not legal advice.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action action-main" id="privacy-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRISHA LA RUHUSA ZA MFANYAKAZI (OWNER ANACHAGUA NINI ANAWEZA KUFANYA) -->
+  <div class="modal-backdrop" id="staff-modal">
+    <form class="modal glass" id="staff-modal-form">
+      <p class="eyebrow">Access</p>
+      <h2 class="modal-title" id="staff-modal-title"></h2>
+
+      <label class="drawer-field" id="staff-modal-role-field">
+        <span>Role name</span>
+        <input type="text" id="staff-modal-role" maxlength="24">
+      </label>
+
+      <!-- RUHUSA ZINAJAZWA NA JAVASCRIPT -->
+      <div id="staff-permissions"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="staff-modal-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA HELP CENTER (MAELEZO YA RIPOTI) -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal glass modal-wide">
+      <p class="eyebrow">Help center</p>
+      <h2 class="modal-title">Understanding your reports</h2>
+      <div class="privacy-text">
+        <p><strong>Filter.</strong> Pick a period (Today, This week, All time...) or choose any dates with Custom. Order type narrows the numbers to dine-in, takeaway or self delivery.</p>
+        <p><strong>Ongoing orders summary.</strong> Orders that are open right now. <em>Unpaid amount</em> is the money still to be collected, <em>Unpaid orders</em> is how many orders owe money, and <em>Split order paid</em> is what customers have already paid on bills that were split and not yet finished. &ldquo;In store&rdquo; and &ldquo;Online&rdquo; show where the orders came from.</p>
+        <p><strong>Completed orders summary.</strong> Paid orders over time. Orange is the amount customers paid, blue is the number of items sold. Switch between Line and Bar, and hold your pointer (or finger) on a point to see the exact amount and quantity.</p>
+        <p><strong>Actual sales.</strong> Amount minus refunds. Refunds are made from Order Record by people allowed to void and refund.</p>
+        <p><strong>Product Report.</strong> Top categories, top products, top add-ons and top modifiers. <em>Sales ratio</em> is the share of the total amount; <em>Quantity ratio</em> is the share of the total items. Add-ons are paid extras, modifiers are free options. Press &ldquo;View graph&rdquo; to see any of them as a chart.</p>
+        <p><strong>Export List.</strong> A record of every file exported, and who did it.</p>
+        <p><strong>Order Report, Checkout Report, Tax Report.</strong> Coming soon.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action action-main" id="help-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRISHA LA KUTENGENEZA KANDA MPYA -->
+  <div class="modal-backdrop" id="zone-modal">
+    <form class="modal glass" id="zone-form">
+      <p class="eyebrow">New zone</p>
+      <h2 class="modal-title">Create a zone</h2>
+
+      <label class="drawer-field">
+        <span>Zone name</span>
+        <input type="text" id="zone-name" placeholder="e.g. Main Hall" required>
+      </label>
+
+      <label class="drawer-field">
+        <span>Table prefix</span>
+        <input type="text" id="zone-prefix" value="T" maxlength="6" required>
+      </label>
+
+      <label class="drawer-field">
+        <span>How many tables?</span>
+        <input type="number" id="zone-count" value="4" min="1" max="40" required>
+      </label>
+      <p class="hint">Tables will be named like T01, T02, T03...</p>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="zone-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA KUONGEZA MEZA -->
+  <div class="modal-backdrop" id="table-modal">
+    <form class="modal glass" id="table-form">
+      <p class="eyebrow">New table</p>
+      <h2 class="modal-title">Add a table</h2>
+
+      <label class="drawer-field">
+        <span>Zone</span>
+        <select id="table-zone"></select>
+      </label>
+
+      <label class="drawer-field">
+        <span>Table name</span>
+        <input type="text" id="table-name" maxlength="14" required>
+      </label>
+
+      <label class="drawer-field">
+        <span>How many?</span>
+        <input type="number" id="table-qty" value="1" min="1" max="20" required>
+      </label>
+      <p class="hint">One table uses the exact name. More than one are numbered automatically (T05, T06, T07...).</p>
+
+      <p class="form-message" id="table-message"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="table-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Add</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA ODA MPYA YA TAKEAWAY AU DELIVERY -->
+  <div class="modal-backdrop" id="order-modal">
+    <form class="modal glass" id="order-form">
+      <p class="eyebrow">New order</p>
+      <h2 class="modal-title">Takeaway or self delivery</h2>
+
+      <p class="settings-label">Order type</p>
+      <div class="chips modal-chips">
+        <button type="button" class="chip chip-active" data-order-type="takeaway">Takeaway</button>
+        <button type="button" class="chip" data-order-type="delivery">Self delivery</button>
+      </div>
+
+      <!-- CHANZO CHA ODA: DUKANI AU MTANDAONI (MFANO SIMU, WEBSITE, APP) -->
+      <p class="settings-label">Where did it come from?</p>
+      <div class="chips modal-chips">
+        <button type="button" class="chip chip-active" data-order-channel="store">In store</button>
+        <button type="button" class="chip" data-order-channel="online">Online</button>
+      </div>
+
+      <label class="drawer-field">
+        <span>Customer name or phone (optional)</span>
+        <input type="text" id="order-customer" maxlength="40">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="order-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Start order</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA KITU CHA PEKEE (CUSTOM ITEM) -->
+  <div class="modal-backdrop" id="custom-modal">
+    <form class="modal glass" id="custom-form">
+      <p class="eyebrow">Not on the menu</p>
+      <h2 class="modal-title">Custom item</h2>
+
+      <label class="drawer-field">
+        <span>Name</span>
+        <input type="text" id="custom-name" maxlength="40" required>
+      </label>
+
+      <label class="drawer-field">
+        <span>Price</span>
+        <input type="number" id="custom-price" min="0" step="any" required>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="custom-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Add to order</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA KUBADILISHA KITU KWENYE ODA: ADD-ONS NA MODIFIERS -->
+  <div class="modal-backdrop" id="line-modal">
+    <form class="modal glass" id="line-form">
+      <p class="eyebrow">Customize</p>
+      <h2 class="modal-title" id="line-modal-title"></h2>
+
+      <!-- CHAGUO ZINAJAZWA NA JAVASCRIPT KUTOKA SETTINGS > MENU -->
+      <div id="line-options"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="line-cancel">Cancel</button>
+        <button type="submit" class="action action-main">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA REFUND (KURUDISHA PESA KWA ODA ILIYOLIPWA) -->
+  <div class="modal-backdrop" id="refund-modal">
+    <form class="modal glass" id="refund-form">
+      <p class="eyebrow">Refund</p>
+      <h2 class="modal-title" id="refund-title"></h2>
+      <p class="settings-note">Choose how many of each item to refund.</p>
+
+      <!-- VITU VINAJAZWA NA JAVASCRIPT -->
+      <div id="refund-lines"></div>
+      <button type="button" class="mini-button" id="refund-all">Refund everything</button>
+
+      <label class="drawer-field refund-reason">
+        <span>Reason</span>
+        <select id="refund-reason">
+          <option>Customer complaint</option>
+          <option>Wrong order</option>
+          <option>Item not available</option>
+          <option>Price error</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <p class="change-line">Refund: <strong id="refund-amount">0</strong> <span id="refund-qty"></span></p>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="refund-cancel">Cancel</button>
+        <button type="submit" class="action action-danger">Refund</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA PUNGUZO (DISCOUNT) -->
+  <div class="modal-backdrop" id="discount-modal">
+    <form class="modal glass" id="discount-form">
+      <p class="eyebrow">Discount</p>
+      <h2 class="modal-title">Give a discount</h2>
+
+      <!-- PUNGUZO MAALUM (SETTINGS > PAYMENT SETTINGS > SPECIAL DISCOUNTS): KUBONYEZA MARA MOJA -->
+      <div id="special-box" hidden>
+        <p class="settings-label">Special discounts</p>
+        <div class="chips modal-chips" id="special-buttons"></div>
+        <p class="settings-label">Or enter your own</p>
+      </div>
+
+      <div class="chips modal-chips">
+        <button type="button" class="chip chip-active" data-discount-type="percent">Percent (%)</button>
+        <button type="button" class="chip" data-discount-type="amount">Amount</button>
+      </div>
+
+      <label class="drawer-field">
+        <span>Value</span>
+        <input type="number" id="discount-value" min="0" step="any" required>
+      </label>
+
+      <!-- NAMBA ZA HARAKA (MFANO 5%, 10%) -->
+      <div class="chips modal-chips" id="preset-buttons"></div>
+      <p class="form-message" id="discount-message"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="discount-remove">Remove</button>
+        <button type="submit" class="action action-main">Apply</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA MALIPO -->
+  <div class="modal-backdrop" id="payment-modal">
+    <form class="modal glass" id="payment-form">
+      <p class="eyebrow">Payment</p>
+      <h2 class="modal-title" id="pay-total"></h2>
+      <p class="settings-note" id="pay-paid-note"></p>
+
+      <!-- NJIA ZA MALIPO ZINATOKA SETTINGS > PAYMENT SETTINGS > PAYMENT METHODS -->
+      <div class="chips modal-chips" id="method-chips"></div>
+
+      <!-- KIASI CHA KULIPA SASA: UKILIPA KIDOGO KULIKO DENI, BILI INAGAWANYWA (SPLIT) NA ODA INABAKI WAZI -->
+      <label class="drawer-field">
+        <span>Amount to pay now (pay less to split the bill)</span>
+        <input type="number" id="pay-now" min="1" step="any">
+      </label>
+
+      <!-- KWA CASH TU: PESA ALIZOLETA MTEJA NA CHENJI -->
+      <div id="cash-box">
+        <label class="drawer-field">
+          <span>Amount received</span>
+          <input type="number" id="pay-received" min="0" step="any">
+        </label>
+        <p class="change-line">Change: <strong id="pay-change">0</strong></p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="action" id="pay-cancel">Cancel</button>
+        <button type="submit" class="action action-ok">Confirm payment</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- DIRISHA LA RISITI (INAWEZA KUCHAPISHWA) -->
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal glass">
+      <div class="receipt" id="receipt"></div>
+      <div class="modal-actions receipt-actions">
+        <button type="button" class="action" id="receipt-print">Print</button>
+        <button type="button" class="action action-main" id="receipt-close">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UJUMBE MFUPI UNAOTOKEA CHINI (MFANO: "Sent to kitchen") -->
+  <div class="toast" id="toast"></div>
+
+
+
+  <!-- ===================================================
+       HII NI FAILI LA JAVASCRIPT (KILA KITU KINACHOFANYA KAZI)
+       =================================================== -->
+  <script src="script.js"></script>
+</body>
+</html>

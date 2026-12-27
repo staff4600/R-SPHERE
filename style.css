@@ -1,0 +1,4120 @@
+/* #####################################################
+   R-SPHERE - STYLE YOTE (FAILI MOJA LA CSS)
+
+   RAMANI YA FAILI (TAFUTA KICHWA KWA CTRL+F "HII NI"):
+   HII NI RANGI NA HERUFI      - BADILISHA HAPA KUBADILI MUONEKANO WOTE
+   HII NI MSINGI WA KURASA     - RESET NA BODY
+   HII NI MANDHARI             - JUA, MILIMA, NYOTA
+   HII NI VITU VYA PAMOJA      - TOPBAR, VITUFE, KIOO
+   HII NI LOGIN NA SIGNUP      - RISITI YA JIKONI
+   HII NI DASHBOARD            - SAHANI YENYE MODULI
+   HII NI ORDER                - MEZA, TICKET, KITCHEN, RECORDS NA SETTINGS
+   HII NI SIMU                 - SKRINI NDOGO
+   ##################################################### */
+
+
+/* =====================================================
+   HII NI RANGI NA HERUFI
+   Rangi zote ni majina. Badilisha jina moja hapa,
+   na kurasa zote zinabadilika.
+   ===================================================== */
+:root {
+  --paper: cornsilk;          /* karatasi ya risiti */
+  --ink: black;               /* wino (maandishi meusi) */
+  --accent: darkorange;       /* rangi kuu: vitufe, mng'ao */
+  --accent-light: gold;       /* rangi ya pili: dhahabu */
+  --danger: firebrick;        /* makosa na meza ambazo hazijalipwa */
+  --ok: seagreen;             /* sawa / inasubiri uthibitisho */
+  --glass: black;             /* rangi ya "kioo" (vioo vyeusi hafifu) */
+  --text-light: white;        /* maandishi juu ya mandhari ya giza */
+
+  /* Herufi (zinapakiwa kutoka Google Fonts, ikishindikana zinatumika za akiba) */
+  --font-display: "Fraunces", Georgia, serif;           /* vichwa */
+  --font-ui: "Outfit", "Segoe UI", sans-serif;          /* maandishi ya kawaida */
+  --font-mono: "DM Mono", "Courier New", monospace;     /* herufi za risiti */
+}
+
+
+/* =====================================================
+   HII NI MSINGI WA KURASA ZOTE (RESET NA BODY)
+   ===================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;      /* width ijumuishe padding na border */
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--text-light);
+  background-color: black;
+  overflow-x: hidden;          /* zuia scroll ya pembeni */
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+
+/* =====================================================
+   HII NI MANDHARI (JUA LINALOZAMA KWENYE SAVANNA)
+   Inachorwa na JavaScript ndani ya <div id="scene">
+   ===================================================== */
+.scene {
+  position: fixed;             /* ibaki nyuma hata ukiscroll */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 28% 64%, gold 0, darkorange 5%, transparent 26%),   /* jua */
+    linear-gradient(to bottom, black 0%, midnightblue 26%, indigo 46%, firebrick 70%, darkorange 88%, gold 100%);   /* anga */
+}
+
+/* Kivuli cheusi juu ya mandhari (kila ukurasa unaamua kiasi chake kwa --scene-dim) */
+.scene::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: black;
+  opacity: max(var(--scene-dim, 0), var(--scene-floor, 0));   /* picha angavu zinapewa giza kidogo ili maandishi yasomeke */
+  z-index: 10;                 /* juu ya kila kitu kwenye mandhari */
+}
+
+body[data-view="dashboard"] { --scene-dim: 0.22; }
+.app-mode                   { --scene-dim: 0.6; }    /* kurasa za Order zinahitaji giza zaidi ili maandishi yasomeke */
+
+/* Milima na miti (SVG) */
+.scene-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 58%;
+}
+
+/* Nyota zinazomulika (JavaScript inazitengeneza) */
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background-color: white;
+  animation: twinkle 3.5s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50%      { opacity: 1; }
+}
+
+/* PICHA HALISI YA SAVANNA (Unsplash, Namibia, matumizi ni bure).
+   KUBADILI PICHA: weka link nyingine ndani ya url("...") hapa chini, au weka picha yako
+   kwenye folda hii (mfano url("savanna.jpg")).
+   Picha ikishindwa kupakia, mandhari iliyochorwa (milima na miti) ndiyo inaonekana. */
+.scene-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: var(--photo-url, url("https://images.unsplash.com/photo-1761078206756-68d3023f3021?auto=format&fit=crop&w=2000&q=75"));   /* --photo-url = picha ya restaurant au ya mtumiaji */
+  background-size: cover;
+  background-position: center bottom;
+  filter: var(--photo-filter, none);                          /* mwangaza wa picha kulingana na mandhari */
+  animation: slow-zoom 45s ease-in-out infinite alternate;   /* picha inazama ndani taratibu kisha inarudi, kama kamera */
+}
+
+@keyframes slow-zoom {
+  from { transform: scale(1); }
+  to   { transform: scale(1.16); }   /* kuzama ndani kunaonekana wazi */
+}
+
+/* NDEGE: kila ndege ana --size (ukubwa), --top (urefu angani), --speed (kasi ya kuvuka),
+   --delay (anza lini), --flap (kasi ya kupiga mabawa), --dx na --dy (nafasi yake kwenye kundi) */
+.bird {
+  position: absolute;
+  top: calc(var(--top) + var(--dy, 0px));
+  left: 0;
+  margin-left: var(--dx, 0px);
+  width: var(--size);
+  height: calc(var(--size) * 0.64);
+  overflow: visible;
+  animation: fly-across var(--speed) linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes fly-across {
+  from { transform: translateX(-14vw); }
+  to   { transform: translateX(114vw); }
+}
+
+.bird-bob {
+  animation: bob 2.6s ease-in-out infinite;       /* ndege anapanda na kushuka kidogo */
+  animation-delay: var(--flap-delay, 0s);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.bird-body {
+  fill: black;
+}
+
+/* Bawa: linazunguka kwenye bega (46,31) kati ya juu (-16deg) na chini (60deg) */
+.bird-wing {
+  fill: black;
+  transform-origin: 46px 31px;
+  animation: flap var(--flap, 0.8s) ease-in-out infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+
+.bird-wing-far {
+  opacity: 0.8;                                    /* bawa la mbali linaonekana hafifu kidogo */
+  animation-delay: calc(var(--flap-delay, 0s) - 0.07s);
+}
+
+@keyframes flap {
+  0%, 100% { transform: rotate(-16deg); }
+  50%      { transform: rotate(60deg); }
+}
+
+
+/* =====================================================
+   HII NI VITU VYA PAMOJA (TOPBAR, VITUFE, KIOO)
+   ===================================================== */
+
+/* Kioo: weka class "glass" kwenye kipengele chochote kupata
+   mandhari ya kioo cheusi hafifu chenye mstari mwembamba */
+.glass {
+  position: relative;
+  isolation: isolate;          /* tabaka za ndani zisitoke nje */
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--glass);
+  opacity: var(--glass-opacity, 0.42);   /* ukubwa = weusi zaidi (mtumiaji anaweza kubadilisha) */
+  backdrop-filter: blur(var(--glass-blur, 8px));   /* ukungu nyuma ya kioo */
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid white;     /* mstari mwembamba wa kioo */
+  opacity: 0.2;
+  pointer-events: none;        /* mouse ipite juu yake */
+}
+
+/* Mstari wa juu: brand kushoto, vitufe kulia */
+.topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: white;
+}
+
+/* Alama ya duara yenye herufi M */
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: black;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: 0 0 24px var(--accent);   /* mng'ao */
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Kitufe cha umbo la kidonge */
+.pill-button {
+  padding: 9px 22px;
+  border: 1.5px solid white;
+  border-radius: 999px;
+  background-color: transparent;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;             /* mouse iwe mkono */
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.pill-button:hover {
+  background-color: white;     /* mouse ikiwa juu: kitufe kinajaa nyeupe */
+  color: black;
+}
+
+/* Maandishi madogo ya herufi kubwa (kichwa cha sehemu) */
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-light);
+}
+
+
+/* Kila ukurasa (login, signup, dashboard, order) ni "view". JavaScript inaonyesha moja tu kwa wakati */
+.view[hidden],
+.pill-button[hidden] {
+  display: none;               /* kilichofichwa kisipoteze nafasi */
+}
+
+/* Ukurasa wa Order una dock yake, kwa hiyo topbar ya juu inafichwa */
+.app-mode .topbar {
+  display: none;
+}
+
+/* Dock inaonekana kurasa za Order tu */
+.app-mode .dock {
+  display: flex;
+}
+
+
+/* =====================================================
+   HII NI LOGIN NA SIGNUP (RISITI YA JIKONI)
+   ===================================================== */
+.ticket-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;      /* risiti katikati mlalo */
+  align-items: center;          /* risiti katikati wima */
+  min-height: calc(100vh - 86px);
+  padding: 30px 16px 80px 16px;
+}
+
+/* Risiti yenyewe */
+.ticket {
+  position: relative;
+  width: min(400px, 100%);
+  padding: 38px 32px 40px 32px;
+  background-color: var(--paper);
+  color: var(--ink);
+  filter: drop-shadow(0 28px 30px black);    /* kivuli kinafuata umbo la meno */
+  transform-origin: top center;
+  animation: print 1s ease-out both;         /* risiti "inachapishwa" ukurasa ukifunguka */
+}
+
+@keyframes print {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-40px) rotate(-1.5deg); }
+  to   { clip-path: inset(-60px -60px -60px -60px); transform: translateY(0) rotate(0deg); }
+}
+
+/* Meno ya karatasi iliyokatwa (juu na chini) */
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background-size: 16px 16px;
+  background-repeat: repeat-x;
+}
+
+.ticket::before {
+  top: -16px;
+  background-image:
+    linear-gradient(135deg, transparent 8px, var(--paper) 0),
+    linear-gradient(225deg, transparent 8px, var(--paper) 0);
+}
+
+.ticket::after {
+  bottom: -16px;
+  background-image:
+    linear-gradient(-45deg, transparent 8px, var(--paper) 0),
+    linear-gradient(45deg, transparent 8px, var(--paper) 0);
+}
+
+
+.ticket-brand {
+  margin: 8px 0 2px 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.ticket-sub {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: dimgray;
+}
+
+/* Mstari wa vipande vipande kama risiti halisi */
+.ticket-line {
+  margin: 22px 0;
+  border-top: 2px dashed dimgray;
+}
+
+/* Kila sehemu ya kujaza (label + kisanduku) */
+.ticket-field {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.ticket-field span {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: dimgray;
+}
+
+.ticket-field input {
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 2px solid var(--ink);   /* mstari chini tu, kama kuandika kwenye karatasi */
+  background-color: transparent;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  color: var(--ink);
+  outline: none;                         /* ondoa mstari wa kawaida wa browser */
+  transition: background-color 0.2s;
+}
+
+.ticket-field input:focus {
+  background-color: lemonchiffon;        /* kisanduku kikibonyezwa: njano hafifu */
+}
+
+/* Ujumbe wa kosa (nafasi inahifadhiwa ili risiti isiruke) */
+.ticket .form-message {
+  min-height: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.ticket-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  background-color: var(--ink);
+  color: var(--accent-light);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.ticket-button:hover {
+  transform: translateY(-3px);               /* kitufe kinapanda */
+  box-shadow: 0 7px 0 var(--accent);         /* kivuli cha rangi kuu chini yake */
+}
+
+.ticket-link {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+
+
+/* Signup ina visanduku vingi: nafasi zinapunguzwa */
+.ticket-compact .ticket-field {
+  margin-bottom: 14px;
+}
+
+.ticket-compact .ticket-line {
+  margin: 16px 0;
+}
+
+
+/* =====================================================
+   HII NI DASHBOARD (SAHANI YENYE MODULI ZINAZOIZUNGUKA)
+   ===================================================== */
+.plate-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 86px);
+  padding-bottom: 20px;
+}
+
+/* Sahani: duara kubwa. --size ndiyo kipimo kikuu, vingine vyote vinakokotolewa kutoka kwake.
+   Ukitaka sahani kubwa/ndogo, badilisha --size tu. */
+.plate {
+  --size: min(86vh, 94vw);                   /* kipenyo cha sahani */
+  --item: calc(var(--size) * 0.165);         /* kipenyo cha kila moduli */
+  --radius: calc(var(--size) * 0.365);       /* umbali wa moduli kutoka katikati */
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+}
+
+/* Ukingo wa sahani (mistari miwili ya duara) */
+.plate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: var(--glass);
+  opacity: 0.38;
+  backdrop-filter: blur(6px);
+}
+
+.plate::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  bottom: 3%;
+  left: 3%;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+/* Katikati ya sahani: karibu, jina la kampuni, email na saa */
+.plate-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--size) * 0.46);
+  height: calc(var(--size) * 0.46);
+  margin: calc(var(--size) * -0.23) 0 0 calc(var(--size) * -0.23);   /* nusu ya upana/urefu, ili iwe katikati kabisa */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7%;
+  text-align: center;
+  isolation: isolate;
+}
+
+.plate-center::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: black;
+  opacity: 0.5;
+}
+
+.plate-center::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  z-index: -1;
+  border: 1px dashed var(--accent-light);    /* mstari wa vipande ndani ya duara */
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.plate-welcome {
+  font-size: calc(var(--size) * 0.02);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent-light);
+}
+
+.plate-company {
+  margin: 6px 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--size) * 0.047);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.plate-email {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--size) * 0.02);
+  text-overflow: ellipsis;                   /* email ndefu sana ikatwe na ... badala ya kuvuka duara */
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+/* Jukumu (Owner, Cashier...) kwenye mstari wake, kama kidonge kidogo */
+.plate-role {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 14px;
+  border: 1px solid var(--accent-light);
+  border-radius: 999px;
+  color: var(--accent-light);
+  font-size: calc(var(--size) * 0.015);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.plate-time {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: calc(var(--size) * 0.06);
+  color: var(--accent-light);
+}
+
+.plate-date {
+  font-size: calc(var(--size) * 0.018);
+  opacity: 0.7;
+}
+
+/* Moduli: kila moja ni duara linalozunguka sahani.
+   style="--i: N" kwenye HTML ndiyo nafasi yake (0 = juu, kisha kwa saa),
+   style="--tone: rangi" ndiyo rangi yake. */
+.module {
+  --a: calc(var(--i) * 360deg / var(--count, 11));   /* pembe: 360 / idadi ya moduli zinazoonekana */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--item);
+  height: var(--item);
+  margin: calc(var(--item) / -2) 0 0 calc(var(--item) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--item) * 0.05);
+  border: 2px solid var(--tone);
+  border-radius: 50%;
+  color: white;
+  font-size: calc(var(--item) * 0.12);
+  text-align: center;
+  text-decoration: none;
+  isolation: isolate;
+  /* zungusha, sogeza nje, kisha zungusha nyuma ili maandishi yabaki wima */
+  transform: rotate(var(--a)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--a) * -1));
+  animation: fly-out 0.8s calc(var(--i) * 70ms) backwards ease-out;   /* zinatoka katikati moja baada ya nyingine */
+  transition: scale 0.2s, box-shadow 0.2s;
+}
+
+@keyframes fly-out {
+  from {
+    transform: rotate(var(--a)) translateY(0) rotate(calc(var(--a) * -1)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.module::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: black;
+  opacity: 0.55;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.module svg {
+  width: 36%;
+  height: 36%;
+  fill: none;
+  stroke: var(--tone);                       /* icon inachukua rangi ya moduli */
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Mouse ikiwa juu: moduli inakua na kung'aa */
+.module:hover {
+  scale: 1.14;
+  box-shadow: 0 0 30px var(--tone);
+}
+
+.module:hover::before {
+  background-color: var(--tone);
+  opacity: 0.3;
+}
+
+
+/* =====================================================
+   HII NI ORDER (RAMANI YA MEZA)
+   ===================================================== */
+/* Dock: upau mwembamba wa kushoto wenye icons */
+.dock {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: 90px;
+  display: none;               /* inaonekana kwa .app-mode tu */
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 0;
+  border-radius: 0;
+}
+
+.dock-brand {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 24px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: black;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 0 24px var(--accent);
+}
+
+.dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 68px;
+  padding: 10px 0;
+  border-radius: 16px;
+  font-size: 11px;
+  text-decoration: none;
+  opacity: 0.65;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.dock-item svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: white;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-item:hover {
+  opacity: 1;
+}
+
+/* Ukurasa wa sasa kwenye dock */
+.dock-active {
+  opacity: 1;
+  background-color: var(--accent);
+  color: black;
+}
+
+.dock-active svg {
+  stroke: black;
+}
+
+.dock-bottom {
+  margin-top: auto;            /* sukuma chini kabisa */
+}
+
+/* Sehemu kuu (kulia ya dock) */
+.order-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  margin-left: 90px;           /* nafasi ya dock */
+  padding: 28px 34px 80px 34px;
+}
+
+.order-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.order-title {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  height: 44px;
+  margin-left: auto;           /* sukuma search na mtumiaji kulia */
+  padding: 0 18px;
+  border-radius: 999px;
+}
+
+.search-box svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: white;
+}
+
+.search-box input::placeholder {
+  color: white;
+  opacity: 0.55;
+}
+
+/* Mtumiaji aliyeingia */
+.user-chip {
+  border: none;
+  color: white;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 18px 0 6px;
+  border-radius: 999px;
+}
+
+.user-initial {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--accent-light);
+  color: black;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  max-width: 160px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.user-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;     /* email ndefu ikatwe na ... */
+  white-space: nowrap;
+}
+
+/* Chips za filter */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 24px 0;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1.5px solid white;
+  border-radius: 999px;
+  background-color: transparent;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-free    { background-color: white; }
+.dot-confirm { background-color: var(--ok); }
+.dot-unpaid  { background-color: var(--accent); }
+
+/* Chip iliyochaguliwa */
+.chip-active {
+  background-color: white;
+  color: black;
+}
+
+/* Kitufe cha kubadilisha ukubwa wa meza (kulia) */
+.size-toggle {
+  margin-left: auto;
+  background-color: transparent;
+  border: 1.5px dashed white;
+  border-radius: 999px;
+  padding: 10px 18px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Kanda (zones): paneli kubwa inayobeba meza */
+.zones {
+  --table: 112px;              /* kipenyo cha meza moja */
+}
+
+.zones.large-tables {
+  --table: 148px;              /* meza kubwa (kitufe cha size) */
+}
+
+.zone {
+  margin-bottom: 24px;
+  padding: 24px 28px 34px 28px;
+  border-radius: 28px;
+}
+
+.zone-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.zone-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.zone-meta {
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.zone-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 64px;                   /* nafasi kati ya meza (viti vinahitaji nafasi) */
+  padding: 34px 20px 10px 20px;
+}
+
+/* Meza moja ya mviringo */
+.table {
+  position: relative;
+  isolation: isolate;
+  width: var(--table);
+  height: var(--table);
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.table:hover {
+  transform: scale(1.06);      /* meza inakua kidogo mouse ikiwa juu */
+}
+
+/* Uso wa meza (rangi ya ndani) */
+.table::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: white;
+  opacity: 0.14;
+  backdrop-filter: blur(4px);
+}
+
+/* Mstari wa nje wa meza */
+.table::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border: 2px solid white;
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+/* Meza ambayo haijalipwa: rangi kuu na mng'ao */
+.status-unpaid {
+  box-shadow: 0 0 30px var(--accent);
+}
+
+.status-unpaid::before {
+  background-color: var(--accent);
+  opacity: 0.9;
+}
+
+.status-unpaid::after {
+  border-color: var(--accent-light);
+  opacity: 1;
+}
+
+/* Meza inayosubiri uthibitisho: kijani */
+.status-confirm {
+  box-shadow: 0 0 30px var(--ok);
+}
+
+.status-confirm::before {
+  background-color: var(--ok);
+  opacity: 0.9;
+}
+
+.status-confirm::after {
+  border-color: white;
+  opacity: 1;
+}
+
+/* Meza iliyochaguliwa (drawer iko wazi) */
+.table-selected {
+  outline: 3px solid white;
+  outline-offset: 8px;
+}
+
+/* Pete ya muda: inajaa kadri dakika zinavyopita (dakika 60 = pete kamili) */
+.table-ring {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  bottom: -9px;
+  left: -9px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-light) var(--progress, 0%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), black calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), black calc(100% - 3px));
+}
+
+/* Jina na maelezo ndani ya meza */
+.table-face {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.table-name {
+  font-family: var(--font-display);
+  font-size: calc(var(--table) * 0.23);
+  font-weight: 800;
+}
+
+.table-meta {
+  font-size: calc(var(--table) * 0.095);
+  opacity: 0.85;
+}
+
+/* Viti 4 kuzunguka meza */
+.chair {
+  position: absolute;
+  width: 30%;
+  height: 13%;
+  border-radius: 8px;
+  background-color: white;
+  opacity: 0.4;
+}
+
+.chair-top    { top: -19%;    left: 35%; }
+.chair-bottom { bottom: -19%; left: 35%; }
+.chair-left   { left: -19%;   top: 43.5%;  width: 13%; height: 30%; }
+.chair-right  { right: -19%;  top: 43.5%;  width: 13%; height: 30%; }
+
+.empty-note {
+  padding: 40px 0;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* Drawer: paneli ya kulia inayotokea ukibonyeza meza */
+.drawer-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background-color: black;
+  opacity: 0;
+  pointer-events: none;        /* haizuii mouse ikiwa imefichwa */
+  transition: opacity 0.25s;
+}
+
+.drawer-backdrop.drawer-open {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: min(390px, 100%);
+  padding: 34px 30px;
+  border-radius: 28px 0 0 28px;
+  transform: translateX(105%);           /* imefichwa nje ya skrini */
+  transition: transform 0.3s ease-out;
+  overflow-y: auto;
+}
+
+.drawer.drawer-open {
+  transform: translateX(0);              /* inaingia */
+}
+
+/* Drawer iliyofungwa ifichwe kabisa (isionekane wala kuguswa) */
+.drawer {
+  visibility: hidden;
+  transition: transform 0.3s ease-out, visibility 0s 0.3s;
+}
+
+.drawer.drawer-open {
+  visibility: visible;
+  transition: transform 0.3s ease-out;
+}
+
+/* Drawer inahitaji weusi zaidi ili isomeke vizuri */
+.drawer::before {
+  opacity: 0.8;
+}
+
+.drawer-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background-color: transparent;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.drawer-title {
+  margin: 6px 0 12px 0;
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: white;
+  color: black;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-pill.pill-unpaid  { background-color: var(--accent); }
+.status-pill.pill-confirm { background-color: var(--ok); color: white; }
+
+.drawer-details {
+  margin: 26px 0;
+}
+
+.drawer-details div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px dashed white;
+}
+
+.drawer-details dt {
+  opacity: 0.65;
+}
+
+.drawer-field {
+  display: block;
+  margin-bottom: 22px;
+}
+
+.drawer-field span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.drawer-field input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid white;
+  border-radius: 14px;
+  background-color: transparent;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: white;
+  outline: none;
+}
+
+.drawer-field input:focus {
+  border-color: var(--accent-light);
+}
+
+.drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action {
+  padding: 14px;
+  border: 1.5px solid white;
+  border-radius: 14px;
+  background-color: transparent;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.action:hover {
+  transform: translateY(-2px);
+}
+
+.action-main {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: black;
+  font-weight: 600;
+}
+
+.action-ok {
+  border-color: var(--ok);
+  background-color: var(--ok);
+  font-weight: 600;
+}
+
+.action[hidden],
+.drawer-field[hidden] {
+  display: none;               /* vilivyofichwa na JavaScript visipoteze nafasi */
+}
+
+
+/* Vitufe vya dock vilivyo <button> (Logout) vifanane na viungo */
+button.dock-item {
+  border: none;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Kitufe cha kuongeza meza (mstari wa rangi kuu) */
+.add-table {
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  padding: 10px 20px;
+  background-color: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.add-table:hover {
+  background-color: var(--accent);
+  color: black;
+}
+
+/* Duara la "+" mwishoni mwa meza za kanda: kubonyeza kunaongeza meza mpya */
+.table-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--table);
+  height: var(--table);
+  border: 2px dashed white;
+  border-radius: 50%;
+  background-color: transparent;
+  color: white;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.table-add-plus {
+  font-size: calc(var(--table) * 0.4);
+  line-height: 1;
+}
+
+.table-add small {
+  font-size: calc(var(--table) * 0.11);
+}
+
+.table-add:hover {
+  opacity: 1;
+  color: var(--accent-light);
+  border-color: var(--accent-light);
+}
+
+/* Orodha ya kuchagua kanda (select) ndani ya dirisha */
+.drawer-field select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid white;
+  border-radius: 14px;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 17px;
+  color: white;
+  outline: none;
+}
+
+.drawer-field select option {
+  color: black;
+}
+
+/* Ujumbe wa kosa ndani ya dirisha */
+.modal .form-message {
+  min-height: 18px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: tomato;
+}
+
+/* Kitufe cha kuongeza kanda mpya (rangi kuu) */
+.add-zone {
+  border-radius: 999px;
+  border: none;
+  padding: 11px 20px;
+  background-color: var(--accent);
+  color: black;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Vitufe vidogo kwenye kichwa cha kanda (+ Table, Delete zone) */
+.zone-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 14px;
+}
+
+.mini-button {
+  padding: 5px 14px;
+  border: 1px solid white;
+  border-radius: 999px;
+  background-color: transparent;
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.mini-button:hover {
+  opacity: 1;
+  background-color: var(--accent);
+  color: black;
+}
+
+.zone-head-left {
+  display: flex;
+  align-items: baseline;
+}
+
+/* Hali ya mwanzo: hakuna kanda wala meza bado */
+.empty-state {
+  max-width: 520px;
+  margin: 60px auto;
+  padding: 44px 36px;
+  border-radius: 28px;
+  text-align: center;
+}
+
+.empty-state h2 {
+  margin: 8px 0 10px 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.empty-state p {
+  margin-bottom: 24px;
+  opacity: 0.75;
+}
+
+.action-danger {
+  border-color: var(--danger);
+  color: white;
+  background-color: var(--danger);
+}
+
+/* Dirisha la kutengeneza kanda mpya (modal) */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background-color: transparent;
+  opacity: 0;
+  pointer-events: none;        /* haizuii mouse ikiwa imefichwa */
+  transition: opacity 0.25s;
+}
+
+.modal-backdrop.modal-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Kivuli cheusi nyuma ya dirisha */
+.modal-backdrop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: black;
+  opacity: 0.6;
+}
+
+.modal {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 34px 30px;
+  border-radius: 28px;
+}
+
+.modal::before {
+  opacity: 0.88;               /* weusi zaidi ili fomu isomeke */
+}
+
+.modal-title {
+  margin: 6px 0 22px 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.modal .drawer-field input {
+  font-size: 17px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-actions .action {
+  flex: 1;
+}
+
+.hint {
+  margin-top: -12px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+
+/* ----- Vitu vidogo vya pamoja ----- */
+
+/* Chips ndani ya madirisha */
+.modal-chips {
+  margin: 0 0 20px 0;
+}
+
+/* Ujumbe mfupi unaotokea chini ("Sent to kitchen") */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  z-index: 90;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background-color: var(--accent-light);
+  color: black;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(30px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.toast-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ----- Oda za Takeaway na Delivery (hazina meza) ----- */
+.offtable {
+  margin-bottom: 24px;
+  padding: 22px 26px 26px 26px;
+  border-radius: 28px;
+}
+
+.offtable[hidden] {
+  display: none;
+}
+
+.offtable-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.order-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+  padding: 16px 18px;
+  border: none;
+  border-radius: 18px;
+  background-color: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.order-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: white;
+  opacity: 0.14;
+}
+
+.order-card.status-unpaid::before {
+  background-color: var(--accent);
+  opacity: 0.9;
+}
+
+.order-card.status-confirm::before {
+  background-color: var(--ok);
+  opacity: 0.9;
+}
+
+.order-card:hover {
+  transform: translateY(-3px);
+}
+
+.order-card strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.order-card small {
+  opacity: 0.85;
+}
+
+/* ----- Ukurasa wa Ticket (kuchukua oda) ----- */
+.pos {
+  display: grid;
+  grid-template-columns: 1fr 400px;       /* menu kushoto, oda kulia */
+  gap: 22px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.pos-menu {
+  min-width: 0;
+}
+
+.pos-tools {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wide-search {
+  flex: 1;
+  width: auto;
+  margin-left: 0;
+}
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.menu-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 104px;
+  padding: 16px 16px;
+  border: none;
+  border-radius: 18px;
+  background-color: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.menu-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: white;
+  opacity: 0.14;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.menu-item:hover::before {
+  background-color: var(--accent);
+  opacity: 0.45;
+}
+
+.menu-item:active {
+  transform: scale(0.97);                 /* inabonyea kidogo ukiigusa */
+}
+
+.menu-item-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.menu-item-price {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent-light);
+}
+
+.menu-item.sold-out {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.menu-empty {
+  grid-column: 1 / -1;
+  padding: 36px 0;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* Oda ya sasa (kulia) */
+.pos-ticket {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  padding: 24px 22px;
+  border-radius: 26px;
+  overflow-y: auto;
+}
+
+.ticket-heading {
+  margin: 4px 0 8px 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.ticket-lines {
+  flex: 1;
+  min-height: 120px;
+  margin: 8px 0 14px 0;
+}
+
+.ticket-empty {
+  padding: 30px 0;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.line {
+  padding: 12px 0;
+  border-bottom: 1px dashed gray;
+}
+
+.line-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.line-name {
+  font-weight: 500;
+}
+
+.line-note {
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.line-tag {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--accent-light);
+}
+
+.line-price {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.line-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper button {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background-color: transparent;
+  color: white;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper button:hover {
+  background-color: white;
+  color: black;
+}
+
+.icon-button {
+  padding: 4px 8px;
+  border: none;
+  background-color: transparent;
+  color: white;
+  font-size: 13px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  opacity: 1;
+  color: var(--accent-light);
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.totals .total-row {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px solid white;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.ticket-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ticket-buttons .action-danger {
+  grid-column: 1 / -1;           /* kitufe cha Cancel kinachukua upana wote */
+}
+
+.action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ----- Ukurasa wa Kitchen ----- */
+.kitchen-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* New | Preparing | Ready */
+  gap: 18px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.kitchen-column {
+  min-height: 260px;
+  padding: 20px 18px 24px 18px;
+  border-radius: 26px;
+}
+
+.kitchen-column h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.kitchen-column h2 span {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.kitchen-card {
+  position: relative;
+  isolation: isolate;
+  margin-top: 14px;
+  padding: 16px 16px 18px 16px;
+  border-radius: 18px;
+}
+
+.kitchen-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: white;
+  opacity: 0.14;
+}
+
+.kitchen-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.kitchen-card-top strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.kitchen-card-top small {
+  opacity: 0.75;
+}
+
+.kitchen-lines {
+  margin: 10px 0 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kitchen-lines li {
+  padding: 3px 0;
+}
+
+.kitchen-lines em {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.kitchen-empty {
+  padding: 30px 0 10px 0;
+  text-align: center;
+  opacity: 0.55;
+}
+
+/* ----- Ukurasa wa Records ----- */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.summary-card {
+  position: relative;
+  isolation: isolate;
+  padding: 18px 20px;
+  border-radius: 22px;
+}
+
+.summary-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--glass);
+  opacity: 0.42;
+}
+
+.summary-card small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.summary-card strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.records-box {
+  padding: 10px 24px 20px 24px;
+  border-radius: 26px;
+  overflow-x: auto;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.records-table th,
+.records-table td {
+  padding: 14px 10px;
+  border-bottom: 1px dashed gray;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.records-table th {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.records-empty {
+  padding: 40px 0;
+  text-align: center;
+  opacity: 0.65;
+}
+
+/* ----- Ukurasa wa Settings ----- */
+.settings-card {
+  padding: 26px 26px 30px 26px;
+  border-radius: 26px;
+}
+
+.settings-card h2 {
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.settings-note {
+  margin-bottom: 18px;
+  opacity: 0.75;
+}
+
+.settings-label {
+  margin: 20px 0 10px 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-light);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.inline-form input,
+.inline-form select {
+  flex: 1;
+  min-width: 120px;
+  padding: 12px 14px;
+  border: 1.5px solid white;
+  border-radius: 14px;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: white;
+  outline: none;
+}
+
+.inline-form select option {
+  color: black;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed gray;
+}
+
+.list-row .grow {
+  flex: 1;
+}
+
+.list-row small {
+  opacity: 0.65;
+}
+
+.list-empty {
+  padding: 10px 0;
+  opacity: 0.6;
+}
+
+.change-line {
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+/* Kiungo chenye muonekano wa kitufe (mfano "Add menu items") */
+a.add-zone {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* ----- Usalama (Security) ----- */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Sehemu ya logi: mistari ya aina ya simu, inaweza kuscroll */
+.log-box {
+  max-height: 60vh;
+  margin-top: 18px;
+  overflow-y: auto;
+}
+
+.log-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed gray;
+}
+
+.log-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.log-details {
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.8;
+  word-break: break-word;
+}
+
+.log-item .log-time {
+  display: block;
+  margin-top: 4px;
+}
+
+.log-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.log-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: white;
+  color: black;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.log-tag.tag-money    { background-color: var(--accent-light); }
+.log-tag.tag-void     { background-color: var(--danger); color: white; }
+.log-tag.tag-delete   { background-color: orangered; color: white; }
+.log-tag.tag-security { background-color: deepskyblue; }
+
+.modal-wide {
+  width: min(560px, 100%);
+}
+
+.privacy-text {
+  max-height: 52vh;
+  margin-bottom: 18px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.privacy-text p {
+  margin-bottom: 12px;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.consent input {
+  margin-top: 2px;
+  accent-color: black;
+}
+
+.consent a {
+  color: var(--ink);
+}
+
+/* ----- Settings: jopo la kazi la safu 3 (maneno tu, bila icon) ----- */
+
+/* Settings na Order Record hazina topbar wala dock */
+.settings-mode .topbar,
+.records-mode .topbar {
+  display: none;
+}
+
+.settings-mode {
+  --scene-dim: 0.55;
+}
+
+.records-mode {
+  --scene-dim: 0.6;
+}
+
+.settings-view {
+  position: relative;
+  z-index: 2;
+  padding: 28px 34px 60px 34px;
+}
+
+/* Jopo kubwa la kioo lenye safu tatu */
+.settings-shell {
+  display: flex;
+  flex-direction: column;
+  max-width: 1340px;
+  min-height: calc(100vh - 88px);
+  margin: 0 auto;
+  border-radius: 30px;
+  overflow: clip;
+}
+
+.settings-shell::before {
+  opacity: 0.6;                    /* weusi zaidi ili maandishi yasomeke */
+}
+
+.settings-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 30px 20px 30px;
+}
+
+.settings-top::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid white;
+  opacity: 0.14;
+}
+
+.settings-columns {
+  display: flex;
+  flex: 1;
+}
+
+.settings-col {
+  position: relative;
+  padding: 18px 14px 40px 14px;
+}
+
+.settings-col[hidden] {
+  display: none;
+}
+
+/* Mti upande wa kushoto, feature upande wa kulia */
+.tree-wrap {
+  flex: 0 0 min(700px, 58%);
+  position: relative;
+  padding: 14px 10px 40px 20px;
+  overflow-x: auto;
+}
+
+/* Mstari mwembamba kati ya mti na feature */
+.tree-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid white;
+  opacity: 0.12;
+}
+
+.col-content {
+  flex: 1;
+  min-width: 0;
+  padding: 26px 34px 50px 34px;
+}
+
+/* Mti wenyewe (SVG): mistari ya mviringo na vitone vya rangi */
+.settings-tree {
+  display: block;
+  overflow: visible;
+}
+
+.tree-link {
+  fill: none;
+  stroke: white;
+  stroke-opacity: 0.28;
+  stroke-width: 1.5;
+}
+
+/* Mstari wa njia uliyoichagua unang'aa kwa rangi kuu */
+.tree-link.is-path {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2.5;
+}
+
+.tree-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.tree-hit {
+  fill: transparent;               /* eneo kubwa la kubonyeza kuzunguka kila neno */
+}
+
+.tree-dot {
+  fill: black;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  transition: r 0.15s;
+}
+
+/* Kundi lililofunguliwa au kipengele kilichochaguliwa: kitone kinajaa rangi */
+.tree-node.is-open .tree-dot,
+.tree-node.is-selected .tree-dot {
+  fill: var(--tone);
+}
+
+.tree-node:hover .tree-dot,
+.tree-node:focus .tree-dot {
+  r: 9;
+}
+
+.tree-label {
+  fill: white;
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+
+.tree-node:hover .tree-label,
+.tree-node:focus .tree-label {
+  text-decoration: underline;
+}
+
+.settings-tree.is-compact .tree-label {
+  font-size: 15px;
+}
+
+.tree-node.is-root .tree-label {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.tree-node.is-open .tree-label {
+  font-weight: 600;
+}
+
+.tree-node.is-selected .tree-label {
+  fill: var(--accent-light);
+  font-weight: 600;
+}
+
+/* Vitu vipya vinavyotokea vinaingia kwa kutoka kushoto (kutoka kwa mzazi wake) */
+.tree-node.is-new,
+.tree-link.is-new {
+  animation: tree-in 0.35s ease-out both;
+}
+
+@keyframes tree-in {
+  from { opacity: 0; transform: translateX(-18px); }
+}
+
+.settings-hint {
+  padding: 60px 6px;
+  font-size: 17px;
+  opacity: 0.55;
+}
+
+.settings-hint[hidden],
+.content-title[hidden] {
+  display: none;
+}
+
+.content-title {
+  margin-bottom: 20px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.settings-page {
+  max-width: 780px;
+}
+
+.settings-page[hidden] {
+  display: none;
+}
+
+/* Feature inaingia kwa kuteleza kutoka kulia */
+.settings-page.enter-forward {
+  animation: page-forward 0.3s ease-out both;
+}
+
+@keyframes page-forward {
+  from { opacity: 0; transform: translateX(28px); }
+}
+
+.settings-form .action[type="submit"] {
+  margin-top: 6px;
+  min-width: 160px;
+}
+
+.button-row .action {
+  flex: 1;
+  min-width: 150px;
+}
+
+.inline-form .action {
+  width: auto;
+}
+
+.settings-page .chips {
+  margin: 4px 0 16px 0;
+}
+
+/* Mstari wa mfano (preview) wa sarafu na kuzungusha */
+.preview-line {
+  margin: 4px 0 18px 0;
+  padding: 12px 16px;
+  border: 1px dashed gray;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.check-line input {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: darkorange;
+}
+
+/* Wasifu (Account) */
+.profile-lines {
+  margin-bottom: 26px;
+}
+
+.profile-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px dashed gray;
+}
+
+.profile-lines dt {
+  opacity: 0.6;
+}
+
+/* Safu yenye kiwashio (switch) */
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 22px 0;
+}
+
+.switch-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* Kiwashio: mduara mweupe unateleza kwenye njia ya kijivu inayogeuka kijani */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+}
+
+.switch input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.slider {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background-color: gray;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0 2px 6px black;
+  transition: transform 0.25s;
+}
+
+.switch input:checked + .slider {
+  background-color: limegreen;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* ----- Order Record: ukurasa wake wenye vichujio ----- */
+.standalone-view {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 34px 80px 34px;
+}
+
+.standalone-view .order-top {
+  gap: 18px;
+}
+
+.filter-card {
+  margin-top: 26px;
+  padding: 22px 24px 24px 24px;
+  border-radius: 26px;
+}
+
+.filter-card .chips {
+  margin: 0 0 18px 0;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.filter-row .drawer-field {
+  margin-bottom: 0;
+}
+
+.filter-search {
+  grid-column: span 2;
+}
+
+.filter-row input[type="date"] {
+  color-scheme: dark;                /* kalenda ya giza, ionekane vizuri */
+}
+
+.filter-buttons {
+  margin-top: 18px;
+}
+
+.filter-buttons .action {
+  flex: 0 0 auto;
+  min-width: 160px;
+}
+
+.records-count {
+  margin: 0 4px 12px 4px;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* ----- Report ----- */
+.report-group {
+  margin: 30px 4px 6px 4px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.report-note {
+  margin: 0 4px 18px 4px;
+  max-width: 760px;
+}
+
+/* Kila ripoti ni jopo linalofunguka likibonyezwa */
+.report-panel {
+  margin-bottom: 14px;
+  border-radius: 24px;
+  overflow: clip;
+}
+
+.report-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 26px;
+  border: none;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-head strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.report-summary {
+  flex: 1;
+  font-size: 14px;
+  opacity: 0.65;
+}
+
+.report-toggle {
+  padding: 5px 16px;
+  border: 1px solid white;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.report-panel.is-open .report-toggle {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: black;
+}
+
+.report-body {
+  padding: 0 26px 24px 26px;
+  overflow-x: auto;
+}
+
+.report-body .button-row {
+  margin-top: 16px;
+}
+
+.report-body .button-row .action {
+  flex: 0 0 auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+  padding: 13px 10px;
+  border-bottom: 1px dashed gray;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.report-table th {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.report-table .number {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.report-table tfoot td {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.rank {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 8px;
+  opacity: 0.45;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Uwiano: asilimia na mstari mwembamba unaoonyesha ukubwa wake */
+.ratio {
+  position: relative;
+  min-width: 130px;
+}
+
+.ratio-text {
+  display: block;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.ratio-bar {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  width: var(--ratio);               /* upana = asilimia yenyewe */
+  min-width: 2px;
+}
+
+/* ----- Chagua add-ons na modifiers kwenye oda ----- */
+.line-extra {
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed gray;
+  cursor: pointer;
+}
+
+.option-row input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  accent-color: darkorange;
+}
+
+.option-row span {
+  flex: 1;
+}
+
+.option-row small {
+  font-family: var(--font-mono);
+  color: var(--accent-light);
+}
+
+/* ----- Moduli iliyofungwa (mtumiaji hajapewa access): inaonekana lakini haifunguki ----- */
+.module.is-locked {
+  filter: grayscale(0.7);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.module.is-locked:hover {
+  scale: 1;
+  box-shadow: none;
+}
+
+.module.is-locked:hover::before {
+  opacity: 0;
+}
+
+/* Kufuli ndogo juu kulia ya moduli (imechorwa kwa CSS) */
+.lock-badge {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: calc(var(--item) * 0.13);
+  height: calc(var(--item) * 0.1);
+  border-radius: 3px;
+  background-color: white;
+}
+
+.lock-badge::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 18%;
+  width: 64%;
+  height: 90%;
+  border: calc(var(--item) * 0.02) solid white;
+  border-bottom: none;
+  border-radius: 999px 999px 0 0;
+}
+
+/* ----- Aina ya akaunti (signup) na ruhusa ----- */
+.ticket-field select {
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 2px solid var(--ink);
+  background-color: transparent;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+}
+
+.ticket-field[hidden] {
+  display: none;
+}
+
+.ticket-hint {
+  margin: -8px 0 16px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: dimgray;
+}
+
+.form-message.is-info {
+  color: var(--ink);                 /* ujumbe wa kawaida (si kosa) */
+}
+
+.dock-item[hidden],
+.module[hidden] {
+  display: none;                     /* vilivyofichwa kwa sababu ya ruhusa */
+}
+
+.add-zone[hidden],
+.add-table[hidden] {
+  display: none;
+}
+
+/* ----- Malipo ya sehemu na refund ----- */
+.totals .balance-row {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+
+.refund-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px dashed gray;
+}
+
+.refund-row small {
+  opacity: 0.65;
+}
+
+.refund-row input {
+  width: 78px;
+  padding: 8px 10px;
+  border: 1.5px solid white;
+  border-radius: 10px;
+  background-color: transparent;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: white;
+  outline: none;
+}
+
+.refund-reason {
+  margin-top: 18px;
+}
+
+#refund-all {
+  margin: 12px 0 0 0;
+}
+
+/* ----- Picha za bidhaa ----- */
+.photo-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.photo-pick input[type="file"] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  color: white;
+  font-size: 13px;
+}
+
+.thumb {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed gray;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.menu-item-photo {
+  width: 100%;
+  height: 78px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.rank + .thumb {
+  vertical-align: middle;
+}
+
+td .thumb {
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+/* ----- Home kwenye Settings na kiungo chenye muonekano wa kitufe ----- */
+a.pill-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.settings-top .home-right {
+  margin-left: auto;
+}
+
+/* Help center kulia kwenye mstari wa neno "Report" */
+.order-top .help-button {
+  margin-left: auto;
+}
+
+/* ----- Report: orodha ya kushoto na maudhui ----- */
+.report-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.report-nav {
+  flex: 0 0 248px;
+  position: sticky;
+  top: 20px;
+  padding-bottom: 14px;
+  border-radius: 22px;
+  overflow: clip;
+}
+
+/* Kichwa cha orodha: jina "Reports" liko hapa tu (bila rangi ya njano) */
+.nav-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 16px 20px;
+  border-bottom: 1px solid dimgray;
+  color: white;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.nav-header svg {
+  width: 26px;
+  height: 26px;
+  fill: white;
+}
+
+.nav-group-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 18px 20px 10px 20px;
+  border: none;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-toggle {
+  font-size: 18px;
+  opacity: 0.6;
+}
+
+.nav-item {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 14px 20px 14px 22px;
+  border-left: 4px solid transparent;
+  color: white;
+  font-size: 15px;
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.nav-item:hover {
+  opacity: 1;
+}
+
+/* Ripoti iliyochaguliwa: mstari wa rangi kushoto na rangi hafifu nyuma */
+.nav-item.is-active {
+  border-left-color: var(--accent);
+  color: var(--accent-light);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background-color: white;
+  opacity: 0.1;
+}
+
+.report-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-page[hidden],
+.filter-card[hidden] {
+  display: none;
+}
+
+.report-content > .filter-card {
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.placeholder {
+  padding: 46px 30px;
+  border-radius: 24px;
+  text-align: center;
+  font-size: 18px;
+}
+
+/* ----- Overview ----- */
+.ov-block {
+  margin-bottom: 18px;
+  padding: 22px 26px 26px 26px;
+  border-radius: 26px;
+}
+
+.ov-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ov-head h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.ov-head .chips {
+  margin: 0;
+}
+
+.ov-note {
+  margin: 12px 0 0 0;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.stat-box,
+.eq-box {
+  position: relative;
+  isolation: isolate;
+  padding: 20px 22px;
+  border-radius: 20px;
+}
+
+.stat-box::before,
+.eq-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: white;
+  opacity: 0.1;
+}
+
+.stat-box small,
+.eq-box small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.stat-box strong,
+.eq-box strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 30px;
+}
+
+.eq-box span {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* Graph */
+.chart-legend {
+  display: flex;
+  gap: 22px;
+  margin: 14px 0 4px 0;
+  font-size: 14px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.legend-amount   { background-color: var(--accent); }
+.legend-quantity { background-color: deepskyblue; }
+
+.chart-wrap {
+  position: relative;
+  margin-top: 6px;
+}
+
+.chart-wrap svg,
+#overview-chart {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.chart-grid line {
+  stroke: white;
+  stroke-opacity: 0.12;
+}
+
+.chart-axis text {
+  fill: white;
+  fill-opacity: 0.65;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-amount .chart-line,
+.chart-amount .chart-point,
+.chart-amount.chart-bar { stroke: var(--accent); }
+.chart-quantity .chart-line,
+.chart-quantity .chart-point,
+.chart-quantity.chart-bar { stroke: deepskyblue; }
+
+.chart-point {
+  fill: black;
+  stroke-width: 2.5;
+  transition: r 0.1s;
+}
+
+.chart-point.is-active {
+  r: 7;
+}
+
+.chart-bar {
+  stroke-width: 0;
+  transition: opacity 0.1s;
+}
+
+.chart-bar.chart-amount { fill: var(--accent); }
+.chart-bar.chart-quantity { fill: deepskyblue; }
+
+.chart-bar.is-dim {
+  opacity: 0.45;
+}
+
+.chart-guide {
+  stroke: white;
+  stroke-opacity: 0.35;
+  stroke-dasharray: 4 4;
+}
+
+.chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.chart-empty {
+  fill: white;
+  fill-opacity: 0.6;
+  font-size: 15px;
+  text-anchor: middle;
+}
+
+/* Kisanduku kinachotokea ukisogeza kidole au mouse kwenye graph */
+.chart-tip {
+  position: absolute;
+  z-index: 5;
+  padding: 10px 14px;
+  border: 1px solid white;
+  border-radius: 12px;
+  background-color: black;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-tip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Mauzo halisi */
+.equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.eq-box {
+  flex: 1;
+  min-width: 190px;
+}
+
+.eq-op {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  opacity: 0.7;
+}
+
+.eq-result strong {
+  color: var(--accent-light);
+}
+
+.chart-view .chips {
+  margin: 6px 0 0 0;
+}
+
+/* Kitufe cha kubadilisha kati ya jedwali na graph */
+.report-body .button-row .action {
+  min-width: 140px;
+}
+
+/* ----- Mandhari zinazobadilika (sunset, dawn, midday, twilight, night) ----- */
+.scene {
+  transition: opacity 0.8s, transform 0.8s;
+}
+
+body.scene-switching .scene {
+  opacity: 0;                      /* inafifia na kuzama ndani kidogo, kisha mandhari mpya inaonekana */
+  transform: scale(1.06);
+}
+
+/* Tabaka ya rangi juu ya picha: inabadilisha hali ya anga bila kubadilisha picha */
+.scene-tint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background: var(--tint, none);
+  mix-blend-mode: color;
+  opacity: var(--tint-opacity, 0);
+  pointer-events: none;
+}
+
+.scene-stars,
+.scene-night {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scene-stars { opacity: var(--stars, 0); }
+.scene-night { opacity: var(--moon, 0); }
+
+.scene-birds {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  overflow: hidden;
+  opacity: var(--birds, 1);
+  pointer-events: none;
+}
+
+.scene-moon {
+  position: absolute;
+  top: 12%;
+  right: 16%;
+  width: 7vmin;
+  height: 7vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, white 0, lightyellow 55%, khaki 100%);
+  box-shadow: 0 0 6vmin 1.5vmin lightyellow;
+}
+
+/* Nyota inayopita angani mara kwa mara (usiku tu) */
+.shooting-star {
+  position: absolute;
+  top: 16%;
+  left: 8%;
+  width: 130px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, white);
+  opacity: 0;
+  transform: rotate(24deg);
+  animation: shoot 13s linear infinite;
+}
+
+@keyframes shoot {
+  0%, 88% { opacity: 0; transform: translateX(0) rotate(24deg); }
+  90%     { opacity: 1; }
+  100%    { opacity: 0; transform: translateX(520px) translateY(240px) rotate(24deg); }
+}
+
+.scene[data-look="dawn"] {
+  --tint: linear-gradient(to bottom, lightpink 0%, lightsalmon 55%, gold 100%);
+  --tint-opacity: 0.8;
+  --photo-filter: brightness(1.25) saturate(0.9);
+  background:
+    radial-gradient(circle at 70% 72%, lightyellow 0, gold 6%, transparent 30%),
+    linear-gradient(to bottom, lightsteelblue 0%, lightpink 45%, lightsalmon 75%, gold 100%);
+}
+
+.scene[data-look="midday"] {
+  --tint: linear-gradient(to bottom, dodgerblue 0%, lightskyblue 60%, khaki 100%);
+  --tint-opacity: 0.85;
+  --photo-filter: brightness(1.45) saturate(0.8);
+  background:
+    radial-gradient(circle at 50% 8%, white 0, lightyellow 5%, transparent 24%),
+    linear-gradient(to bottom, dodgerblue 0%, lightskyblue 65%, khaki 100%);
+}
+
+.scene[data-look="twilight"] {
+  --tint: linear-gradient(to bottom, midnightblue 0%, mediumpurple 55%, hotpink 100%);
+  --tint-opacity: 0.85;
+  --photo-filter: brightness(0.9);
+  --stars: 0.55;
+  --birds: 0.5;
+  background: linear-gradient(to bottom, black 0%, midnightblue 30%, darkslateblue 60%, mediumpurple 85%, hotpink 100%);
+}
+
+.scene[data-look="night"] {
+  --tint: linear-gradient(to bottom, black 0%, midnightblue 70%, darkslateblue 100%);
+  --tint-opacity: 0.8;
+  --photo-filter: brightness(0.45) saturate(0.7);
+  --stars: 1;
+  --moon: 1;
+  --birds: 0;
+  background: linear-gradient(to bottom, black 0%, midnightblue 60%, darkslateblue 100%);
+}
+
+/* Mtumiaji amezima mwendo (ndege, nyota na picha inayosogea) */
+body.no-motion .bird,
+body.no-motion .star,
+body.no-motion .shooting-star,
+body.no-motion .scene-photo {
+  animation: none;
+}
+
+body.no-motion .scene-birds {
+  display: none;
+}
+
+/* Mandhari ya picha (restaurant au ya mtumiaji): hakuna rangi ya ziada, ndege wala nyota */
+.scene[data-kind="photo"] {
+  --tint-opacity: 0;
+  --photo-filter: brightness(0.85) saturate(1.05);
+  --stars: 0;
+  --moon: 0;
+  --birds: 0;
+  --scene-floor: 0.3;
+  background: black;
+}
+
+/* Mwanzoni mwa ukurasa mandhari inafichwa hadi picha ipakie (hakuna kuonyesha picha isiyo sahihi kwa sekunde) */
+body.scene-booting .scene {
+  opacity: 0;
+}
+
+/* ----- Menyu ya mtumiaji (kitufe cha juu kulia) ----- */
+.user-wrap {
+  position: relative;
+}
+
+.user-menu {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  z-index: 40;
+  width: 270px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.user-menu[hidden] {
+  display: none;
+}
+
+.user-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-initial-big {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+}
+
+.user-menu-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user-menu-names strong,
+.user-menu-names small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-names small {
+  opacity: 0.65;
+}
+
+.menu-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.role-pill {
+  padding: 2px 12px;
+  border: 1px solid var(--accent-light);
+  border-radius: 999px;
+  color: var(--accent-light);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.menu-link {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-link:hover {
+  color: var(--accent-light);
+}
+
+.menu-danger {
+  color: tomato;
+}
+
+/* ----- Customize: kadi za mandhari na rangi ----- */
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.scene-card {
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.scene-card.is-on {
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+.scene-preview {
+  display: block;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+
+.preview-sunset   { background: linear-gradient(to bottom, midnightblue, indigo 40%, firebrick 70%, darkorange 90%, gold); }
+.preview-dawn     { background: linear-gradient(to bottom, lightsteelblue, lightpink 45%, lightsalmon 75%, gold); }
+.preview-midday   { background: linear-gradient(to bottom, dodgerblue, lightskyblue 60%, khaki); }
+.preview-twilight { background: linear-gradient(to bottom, midnightblue, mediumpurple 55%, hotpink); }
+.preview-night    { background: linear-gradient(to bottom, black, midnightblue 70%, darkslateblue); }
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 10px 0 6px 0;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.swatch i {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+}
+
+.swatch.is-on i {
+  border-color: black;
+  outline-color: white;
+}
+
+/* ----- Picha za mtumiaji kwenye Customize ----- */
+.scene-card.is-broken {
+  opacity: 0.4;                    /* picha iliyoshindwa kupakia */
+}
+
+.scene-card-wrap {
+  position: relative;
+}
+
+.scene-card-wrap .scene-card {
+  width: 100%;
+}
+
+.scene-remove {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background-color: black;
+  color: white;
+  font-size: 16px;
+  line-height: 26px;
+  cursor: pointer;
+}
+
+.scene-remove:hover {
+  background-color: tomato;
+}
+
+.photo-actions {
+  margin: 8px 0 12px 0;
+}
+
+.scene-preview.has-photo {
+  background-size: cover;
+  background-position: center;
+  background-color: black;
+}
+
+/* ----- Store info ----- */
+
+/* Kiungo chenye muonekano wa kitufe (mfano "Open in Maps") */
+a.action {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.action[hidden] {
+  display: none;
+}
+
+/* Kikumbusho cha usajili (dashboard) */
+.notice {
+  position: relative;
+  z-index: 3;
+  width: max-content;
+  max-width: 92%;
+  margin: 0 auto;
+  padding: 9px 24px;
+  border-radius: 999px;
+  background-color: var(--accent-light);
+  color: black;
+  font-weight: 600;
+  text-align: center;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice.is-bad {
+  background-color: var(--danger);
+  color: white;
+}
+
+/* Hali ya duka: wazi / imefungwa */
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: gray;
+}
+
+.status-dot.is-open {
+  background-color: limegreen;
+  box-shadow: 0 0 12px limegreen;
+}
+
+.status-dot.is-closed {
+  background-color: var(--danger);
+}
+
+/* Kadi moja ya saa za biashara */
+.hours-card {
+  margin-bottom: 14px;
+  padding: 16px 18px 18px 18px;
+  border: 1px dashed gray;
+  border-radius: 18px;
+}
+
+.hours-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hours-top select,
+.time-row input {
+  padding: 11px 14px;
+  border: 1.5px solid white;
+  border-radius: 12px;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: white;
+  outline: none;
+  color-scheme: dark;              /* kisanduku cha saa cha giza */
+}
+
+.hours-top select {
+  flex: 1 1 150px;                 /* ijipunguze ili kitufe cha Remove kibaki mstari mmoja */
+  min-width: 150px;
+}
+
+.hours-top select option {
+  color: black;
+}
+
+.hours-top .allday {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.hours-top .allday input {
+  width: 18px;
+  height: 18px;
+  accent-color: darkorange;
+}
+
+.day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.day-chip {
+  min-width: 52px;
+  padding: 8px 12px;
+  border: 1.5px solid white;
+  border-radius: 999px;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.day-chip.is-on {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: black;
+  font-weight: 600;
+}
+
+.time-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.time-row label {
+  display: block;
+}
+
+.time-row span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.time-row input:disabled {
+  opacity: 0.35;
+}
+
+/* ----- Risiti ----- */
+.receipt {
+  max-height: 62vh;
+  padding: 22px 20px;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-y: auto;
+}
+
+.receipt h3 {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.receipt p {
+  text-align: center;
+}
+
+.receipt hr {
+  margin: 10px 0;
+  border: none;
+  border-top: 2px dashed dimgray;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.receipt-row.receipt-total {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.receipt-actions {
+  margin-top: 16px;
+}
+
+/* Kuchapisha: ni risiti tu ndiyo inayochapishwa */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible;
+  }
+
+  .receipt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+
+/* =====================================================
+   HII NI SIMU NA SKRINI NDOGO
+   ===================================================== */
+@media (max-width: 760px) {
+
+  .topbar {
+    padding: 16px 18px;
+  }
+
+  /* Dashboard: sahani inakuwa gridi ya moduli 3 kwa mstari */
+  .plate-stage {
+    align-items: flex-start;
+    padding: 6px 14px 40px 14px;
+  }
+
+  .plate {
+    --size: 100vw;
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border-radius: 28px;
+  }
+
+  .plate::after {
+    display: none;             /* ondoa ukingo wa mviringo */
+  }
+
+  .plate::before {
+    border-radius: 28px;
+  }
+
+  .plate-center {
+    position: relative;        /* relative (si static) ili tabaka zake zibaki ndani yake */
+    top: auto;
+    left: auto;
+    grid-column: 1 / -1;       /* ichukue upana wote wa gridi */
+    width: auto;
+    height: auto;
+    margin: 0 0 6px 0;
+    padding: 26px 16px;
+    border-radius: 22px;
+  }
+
+  .plate-center::before,
+  .plate-center::after {
+    border-radius: 22px;
+  }
+
+  .plate-welcome { font-size: 12px; }
+  .plate-company { font-size: 26px; }
+  .plate-email   { font-size: 13px; }
+  .plate-time    { font-size: 30px; }
+  .plate-date    { font-size: 13px; }
+
+  .module {
+    position: relative;        /* relative (si static) ili tabaka za ndani zibaki ndani ya duara */
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;       /* mraba wa duara */
+    margin: 0;
+    font-size: 12px;
+    transform: none;
+    animation: none;
+  }
+
+  /* Order: dock inahamia chini */
+  .dock {
+    top: auto;
+    width: 100%;
+    height: 68px;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 10px;
+  }
+
+  .dock-brand {
+    display: none;
+  }
+
+  .dock-bottom {
+    margin-top: 0;
+  }
+
+  .order-main {
+    margin-left: 0;
+    padding: 18px 16px 100px 16px;
+  }
+
+  .search-box {
+    width: 100%;
+    margin-left: 0;
+    order: 3;
+  }
+
+  .size-toggle {
+    margin-left: 0;
+  }
+
+  .zone {
+    padding: 18px 12px 24px 12px;
+  }
+
+  /* Meza ndogo na nafasi kubwa zaidi ili viti visigusane */
+  .zones {
+    --table: 92px;
+  }
+
+  .zones.large-tables {
+    --table: 116px;
+  }
+
+  .zone-tables {
+    gap: 56px;
+    padding: 30px 8px 12px 8px;
+    justify-content: center;
+  }
+
+  .drawer {
+    border-radius: 28px 28px 0 0;
+    top: auto;
+    width: 100%;
+    max-height: 86vh;
+    transform: translateY(105%);
+  }
+
+  .drawer.drawer-open {
+    transform: translateY(0);
+  }
+}
+
+
+/* =====================================================
+   HII NI SIMU: KURASA MPYA ZA ORDER KWENYE SKRINI NDOGO
+   ===================================================== */
+@media (max-width: 1100px) {
+  .pos {
+    grid-template-columns: 1fr;            /* menu juu, oda chini */
+  }
+
+  .pos-ticket {
+    position: static;
+    max-height: none;
+  }
+
+  .kitchen-board {
+    grid-template-columns: 1fr;            /* safu moja */
+  }
+}
+
+@media (max-width: 760px) {
+  .offtable {
+    padding: 18px 14px 20px 14px;
+  }
+
+  .order-card {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .toast {
+    bottom: 90px;                          /* juu ya dock ya chini */
+  }
+}
+
+/* =====================================================
+   HII NI SIMU: ORDER RECORD KWENYE SKRINI NDOGO
+   ===================================================== */
+@media (max-width: 760px) {
+  .standalone-view {
+    padding: 18px 14px 60px 14px;
+  }
+
+  .filter-search {
+    grid-column: span 1;
+  }
+
+  .filter-buttons .action {
+    flex: 1;
+  }
+}
+
+/* =====================================================
+   HII NI SIMU: SETTINGS KWENYE SKRINI NDOGO
+   Kimoja tu kinaonekana kwa wakati: mti au feature
+   ===================================================== */
+@media (max-width: 900px) {
+  .settings-view {
+    padding: 0;
+  }
+
+  .settings-shell {
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  .settings-top {
+    padding: 18px 16px 14px 16px;
+  }
+
+  .col-content {
+    padding: 20px 18px 40px 18px;
+  }
+
+  .tree-wrap {
+    flex: 1;
+    padding: 10px 6px 40px 14px;
+  }
+
+  .tree-wrap::after {
+    display: none;
+  }
+
+  /* Ngazi 1 na 2: mti tu. Ngazi 3: feature tu. */
+  .settings-shell[data-level="1"] .col-content,
+  .settings-shell[data-level="2"] .col-content,
+  .settings-shell[data-level="3"] .tree-wrap {
+    display: none;
+  }
+}
+
+/* =====================================================
+   HII NI SIMU: REPORT KWENYE SKRINI NDOGO
+   ===================================================== */
+@media (max-width: 900px) {
+  .report-layout {
+    flex-direction: column;
+    align-items: stretch;       /* orodha na maudhui vijae upana wote */
+  }
+
+  .report-nav {
+    position: static;
+    flex: none;
+    width: 100%;
+  }
+
+  .nav-items {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .nav-item {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+
+  .nav-item.is-active {
+    border-bottom-color: var(--accent);
+  }
+
+}
